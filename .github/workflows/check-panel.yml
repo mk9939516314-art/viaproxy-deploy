@@ -10,9 +10,7 @@ jobs:
       SERVER_ID: ${{ secrets.SERVER_ID }}
     steps:
       - run: |
-          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          curl -sS -H "Authorization: Bearer $PANEL_KEY" "$api/files/contents?file=%2Fserver.properties" > p.txt
-          x=$(grep -iB1 -A6 -E '^(transport|server-port|server-public-ip|server-ip|server-udp|server-.*port)' p.txt | awk '{printf "%s%%0A",$0}' | head -c 3800)
-          echo "::notice title=props::$x"
-          x=$(grep -iE 'udp|port|nethernet|transport|ice' p.txt | awk '{printf "%s%%0A",$0}' | head -c 3800)
-          echo "::notice title=grep::$x"
+          curl -sS -H "Authorization: Bearer $PANEL_KEY" "${PANEL_URL%/}/api/client/servers/$SERVER_ID/files/contents?file=%2Fbedrock_server_how_to.html" | sed 's/<[^>]*>/ /g' | tr -s ' \t\r' ' ' > h.txt
+          x=$(grep -iE -A2 'nethernet|server-port|server-udp|udp|transport|signal' h.txt | awk '{printf "%s%%0A",$0}')
+          echo "::notice title=a::$(echo "$x" | head -c 3900)"
+          echo "::notice title=b::$(echo "$x" | tail -c +3901 | head -c 3900)"
