@@ -1,0 +1,33 @@
+name: Deploy ViaProxy
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      JOB: https://ci.viaversion.com/job/ViaProxy/lastSuccessfulBuild
+    steps:
+      - name: Download latest ViaProxy snapshot
+        run: |
+          set -euo pipefail
+          path=$(curl -fsSL "$JOB/api/json" \
+            | jq -r '[.artifacts[].relativePath | select(endswith(".jar") and (contains("java8") | not))][0]')
+          curl -fsSL "$JOB/artifact/$path" -o server.jar
+
+      - name: Upload to panel and restart
+        run: |
+          set -euo pipefail
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          auth=(-H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
+          url=$(curl -fsS "${auth[@]}" "$api/files/upload" | jq -r '.attributes.url')
+          echo "::add-mask::$url"
+          curl -fsS -X POST -F "files=@server.jar" "$url&directory=%2F"
+          curl -fsS -X POST "${auth[@]}" -H "Content-Type: application/json" \
+            -d '{"signal":"restart"}' "$api/power"
