@@ -1,0 +1,23 @@
+name: try-image
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -H "Content-Type: application/json" -A curl/8)
+          out=""
+          for img in ghcr.io/pterodactyl/yolks:java_21 ghcr.io/parkervcp/yolks:java_21; do
+            c=$(curl "${a[@]}" -o /tmp/r -w '%{http_code}' -X PUT -d "{\"docker_image\":\"$img\"}" "$api/settings/docker-image")
+            out="$out | $img -> $c $(head -c 250 /tmp/r | tr '\n' ' ')"
+            [ "$c" = 204 ] && break
+          done
+          echo "::notice title=image::$out"
+          echo "::notice title=startup::$(curl "${a[@]}" "$api/startup" | jq -c '{raw:.meta.raw_startup_command, cmd:.meta.startup_command, img:.meta.docker_images}' | head -c 1500)"
+          echo "::notice title=settings::$(curl "${a[@]}" "$api" | jq -c '.attributes|{docker_image, invocation, limits, feature_limits, relationships:(.relationships.allocations.data|map(.attributes|{ip,port,notes,is_default}))}' | head -c 1500)"
