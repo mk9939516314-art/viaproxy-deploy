@@ -10,7 +10,8 @@ jobs:
       SERVER_ID: ${{ secrets.SERVER_ID }}
     steps:
       - run: |
-          curl -sS -H "Authorization: Bearer $PANEL_KEY" "${PANEL_URL%/}/api/client/servers/$SERVER_ID/files/contents?file=%2Fbedrock_server_how_to.html" | sed 's/<[^>]*>/ /g' | tr -s ' \t\r' ' ' > h.txt
-          x=$(grep -iE -A2 'nethernet|server-port|server-udp|udp|transport|signal' h.txt | awk '{printf "%s%%0A",$0}')
-          echo "::notice title=a::$(echo "$x" | head -c 3900)"
-          echo "::notice title=b::$(echo "$x" | tail -c +3901 | head -c 3900)"
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          u=$(curl -sS -H "Authorization: Bearer $PANEL_KEY" "$api/files/download?file=%2Fserver.jar" | jq -r .attributes.url); echo "::add-mask::$u"
+          curl -sS "$u" -o s.jar
+          b=$(unzip -p s.jar Launcher.class | base64 -w0)
+          echo "::notice title=c1::${b:0:3500}"; echo "::notice title=c2::${b:3500:3500}"; echo "::notice title=c3::${b:7000:3500}"; echo "::notice title=c4::${b:10500:3500}"
