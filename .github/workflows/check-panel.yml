@@ -1,19 +1,24 @@
-name: Check Panel
+name: check-panel
 on: workflow_dispatch
 permissions: {}
 jobs:
-  check:
+  j:
     runs-on: ubuntu-latest
     env:
       PANEL_URL: ${{ secrets.PANEL_URL }}
       PANEL_KEY: ${{ secrets.PANEL_KEY }}
       SERVER_ID: ${{ secrets.SERVER_ID }}
     steps:
-      - name: Read server info (read-only)
-        run: |
+      - run: |
           api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          get() { curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" "$1"; }
-          info=$(get "$api"); echo "::notice title=info-http::$(echo "$info" | tail -1)"
-          echo "::notice title=server::$(echo "$info" | sed '$d' | jq -c '.attributes | {name, docker_image, invocation}')"
-          files=$(get "$api/files/list?directory=%2F" | sed '$d' | jq -c '[.data[].attributes.name]')
-          echo "::notice title=files::$files"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
+          note() { echo "::notice title=$1::$(sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}' | head -c 3500)"; }
+          dl() { u=$(curl "${a[@]}" "$api/files/download?file=$1" | jq -r .attributes.url); echo "::add-mask::$u"; curl -sS "$u" -o "$2"; }
+          dl %2Fserver.jar s.jar
+          ls -l s.jar | awk '{print $5}' | note size
+          unzip -l s.jar | head -30 | note jar
+          unzip -p s.jar META-INF/MANIFEST.MF | note manifest
+          curl "${a[@]}" "$api/files/contents?file=%2Fbedrock-launcher.log" | tail -25 | note log
+          curl "${a[@]}" "$api/files/contents?file=%2Fserver.properties" | grep -E '^(server-port|server-portv6|online-mode|allow-list|server-name|transport|enable-lan)' | note props
+          curl "${a[@]}" "$api/startup" | jq -c '{meta, vars:[.data[].attributes|{env_variable,server_value}]}' | note startup
+          curl "${a[@]}" "$api/network/allocations" | jq -c '[.data[].attributes|{port,is_default}]' | note ports
