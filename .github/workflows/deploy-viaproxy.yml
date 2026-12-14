@@ -46,7 +46,30 @@ jobs:
           trap rollback ERR
           put bedrock.jar; put viaproxy.jar; put server.jar
           power start
-          sleep 90
+          pip install -q websockets
+          cat > cap.py <<'PY'
+          import asyncio, json, os, re, time, urllib.request, websockets
+          base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
+          r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'curl/8'})
+          d = json.loads(urllib.request.urlopen(r).read())['data']
+          async def main():
+              out = []
+              async with websockets.connect(d['socket'], origin=base) as ws:
+                  await ws.send(json.dumps({'event': 'auth', 'args': [d['token']]}))
+                  await asyncio.sleep(2)
+                  await ws.send(json.dumps({'event': 'send logs', 'args': [None]}))
+                  end = time.time() + 75
+                  while time.time() < end:
+                      try: m = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                      except asyncio.TimeoutError: continue
+                      except Exception: break
+                      if m['event'] in ('console output', 'daemon message', 'daemon error', 'status', 'jwt error'):
+                          out.append(re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:200])
+              keep = out[:25] + ['...'] + out[-25:] if len(out) > 50 else out
+              print('::notice title=console::' + '%0A'.join(keep).replace('\r', '')[:3900])
+          asyncio.run(main())
+          PY
+          python3 cap.py || true
 
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://p1.heavycore.in:25518/ || true)
           echo "::notice title=state::$(state) signaling-http=$code"
