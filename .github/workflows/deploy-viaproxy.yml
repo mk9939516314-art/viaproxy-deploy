@@ -1,10 +1,7 @@
 name: Deploy ViaProxy
-
-on:
-  workflow_dispatch:
-
-permissions: {}
-
+on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -12,22 +9,72 @@ jobs:
       PANEL_URL: ${{ secrets.PANEL_URL }}
       PANEL_KEY: ${{ secrets.PANEL_KEY }}
       SERVER_ID: ${{ secrets.SERVER_ID }}
-      JOB: https://ci.viaversion.com/job/ViaProxy/lastSuccessfulBuild
     steps:
-      - name: Download latest ViaProxy snapshot
-        run: |
-          set -euo pipefail
-          path=$(curl -fsSL "$JOB/api/json" \
-            | jq -r '[.artifacts[].relativePath | select(endswith(".jar") and (contains("java8") | not))][0]')
-          curl -fsSL "$JOB/artifact/$path" -o server.jar
-
-      - name: Upload to panel and restart
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - name: Build and deploy
         run: |
           set -euo pipefail
           api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          auth=(-H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
-          url=$(curl -fsS "${auth[@]}" "$api/files/upload" | jq -r '.attributes.url')
-          echo "::add-mask::$url"
-          curl -fsS -X POST -F "files=@server.jar" "$url&directory=%2F"
-          curl -fsS -X POST "${auth[@]}" -H "Content-Type: application/json" \
-            -d '{"signal":"restart"}' "$api/power"
+          a=(-fsS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
+          state() { curl "${a[@]}" "$api/resources" | jq -r .attributes.current_state; }
+          power() { curl "${a[@]}" -X POST -H "Content-Type: application/json" -d "{\"signal\":\"$1\"}" "$api/power"; }
+          get() { u=$(curl "${a[@]}" "$api/files/download?file=%2F$1" | jq -r .attributes.url); echo "::add-mask::$u"; curl -fsS "$u" -o "$2"; }
+          put() { u=$(curl "${a[@]}" "$api/files/upload" | jq -r .attributes.url); echo "::add-mask::$u"; curl -fsS -X POST -F "files=@$1" "$u&directory=%2F"; }
+
+          JOB=https://ci.viaversion.com/job/ViaProxy/lastSuccessfulBuild
+          p=$(curl -fsSL "$JOB/api/json" | jq -r '[.artifacts[].relativePath | select(endswith(".jar") and (contains("java8") | not))][0]')
+          curl -fsSL "$JOB/artifact/$p" -o viaproxy.jar
+          javac --release 17 -d out Mux.java
+          jar --create --file server.jar --main-class Mux -C out .
+
+          get server.jar old.jar
+          if unzip -l old.jar | grep -q ' Launcher.class'; then cp old.jar bedrock.jar; else get bedrock.jar bedrock.jar; fi
+
+          power stop
+          for i in $(seq 30); do [ "$(state)" = offline ] && break; sleep 3; done
+          [ "$(state)" = offline ] || { power kill; sleep 5; }
+
+          rollback() {
+            echo "::warning title=rollback::restoring Bedrock-only setup"
+            power kill || true; sleep 8
+            cp bedrock.jar server.jar; put server.jar
+            if get server.properties.before-mux server.properties; then put server.properties; fi
+            power start
+          }
+          trap rollback ERR
+          put bedrock.jar; put viaproxy.jar; put server.jar
+          power start
+          sleep 90
+
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://p1.heavycore.in:25518/ || true)
+          echo "::notice title=state::$(state) signaling-http=$code"
+          cat > ping.py <<'PY'
+          import socket, struct
+          def vi(n):
+              o = b''
+              while True:
+                  b = n & 127; n >>= 7
+                  o += bytes([b | (128 if n else 0)])
+                  if not n: return o
+          host = b'p1.heavycore.in'
+          s = socket.create_connection((host.decode(), 25518), 10); s.settimeout(20)
+          h = b'\x00' + vi(776) + vi(len(host)) + host + struct.pack('>H', 25518) + b'\x01'
+          s.sendall(vi(len(h)) + h + b'\x01\x00')
+          d = b''
+          try:
+              while len(d) < 1500:
+                  c = s.recv(1500)
+                  if not c: break
+                  d += c
+                  if d.endswith(b'}'): break
+          except OSError as e:
+              print('error', e)
+          print(d[:700].decode('utf8', 'replace').replace('\n', ' '))
+          PY
+          echo "::notice title=java-ping::$(python3 ping.py 2>&1 | tr '\n' ' ' | head -c 900)"
+          log() { curl "${a[@]}" "$api/files/contents?file=$1" 2>/dev/null | grep -iE "$2" | tail -15 | awk '{printf "%s%%0A",$0}' | head -c 3000; }
+          echo "::notice title=bedrock-log::$(log %2Fbedrock-launcher.log 'error|accepting|started|udp' || true)"
+          echo "::notice title=via-log::$(log %2Fviaproxy%2Flogs%2Flatest.log 'error|exception|started|bind|warn|account' || true)"
+          [ "$code" = 404 ]
