@@ -11,13 +11,8 @@ jobs:
     steps:
       - run: |
           api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
-          state() { curl "${a[@]}" "$api/resources" | jq -r .attributes.current_state; }
-          echo "::notice title=before::$(state)"
-          curl "${a[@]}" -X POST -H "Content-Type: application/json" -d '{"signal":"start"}' "$api/power"
-          sleep 75
-          echo "::notice title=after::$(state)"
-          log=$(curl "${a[@]}" "$api/files/contents?file=%2Fbedrock-launcher.log" | grep -E 'ERROR|Accepting|started|signal|port|IPv' | tail -12 | awk '{printf "%s%%0A",$0}')
-          echo "::notice title=log::$log"
-          tcp() { r=$(printf 'GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n' | timeout 8 nc -v p1.heavycore.in 25518 2>&1 | head -12 | tr -d '\r' | awk '{printf "%s%%0A",$0}' | head -c 1500); echo "::notice title=tcp::$r"; }
-          tcp
+          curl -sS -H "Authorization: Bearer $PANEL_KEY" "$api/files/contents?file=%2Fserver.properties" > p.txt
+          x=$(grep -iB1 -A6 -E '^(transport|server-port|server-public-ip|server-ip|server-udp|server-.*port)' p.txt | awk '{printf "%s%%0A",$0}' | head -c 3800)
+          echo "::notice title=props::$x"
+          x=$(grep -iE 'udp|port|nethernet|transport|ice' p.txt | awk '{printf "%s%%0A",$0}' | head -c 3800)
+          echo "::notice title=grep::$x"
