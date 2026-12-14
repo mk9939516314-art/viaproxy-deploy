@@ -1,0 +1,19 @@
+name: Check Panel
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - name: Read server info (read-only)
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          get() { curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" "$1"; }
+          info=$(get "$api"); echo "::notice title=info-http::$(echo "$info" | tail -1)"
+          echo "::notice title=server::$(echo "$info" | sed '$d' | jq -c '.attributes | {name, docker_image, invocation}')"
+          files=$(get "$api/files/list?directory=%2F" | sed '$d' | jq -c '[.data[].attributes.name]')
+          echo "::notice title=files::$files"
