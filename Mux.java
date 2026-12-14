@@ -13,16 +13,22 @@ public class Mux {
         properties(port);
         if (!Files.exists(ALLOW)) Files.createFile(ALLOW);
         ServerSocket server = new ServerSocket(port);
-        Process bedrock = new ProcessBuilder("java", "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
+        // BEDROCK_CMD set (self-host): run the native server. Unset (panel): old Launcher jar.
+        String cmd = System.getenv("BEDROCK_CMD");
+        Process bedrock = (cmd == null
+                ? new ProcessBuilder("java", "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
+                : new ProcessBuilder("sh", "-c", "exec " + cmd))
                 .redirectErrorStream(true).start();
         pump(bedrock, "");
         new File("viaproxy").mkdirs();
-        Process via = new ProcessBuilder("java", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
+        List<String> viaArgs = new ArrayList<>(List.of("java", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "127.0.0.1:" + VIA,
                 "--backend-address", "127.0.0.1:" + SIGNAL,
                 "--backend-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.60"),
-                "--auth-method", "account", "--minecraft-account-index", "0",
-                "--frontend-online-mode", "true")
+                "--auth-method", System.getenv().getOrDefault("AUTH_METHOD", "account")));
+        if (viaArgs.contains("account")) viaArgs.addAll(List.of("--minecraft-account-index", "0"));
+        viaArgs.addAll(List.of("--frontend-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
+        Process via = new ProcessBuilder(viaArgs)
                 .directory(new File("viaproxy")).redirectErrorStream(true).start();
         pump(via, "[via] ");
         Runtime.getRuntime().addShutdownHook(new Thread(() -> { via.destroy(); bedrock.destroy(); }));
