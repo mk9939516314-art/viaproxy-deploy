@@ -10,11 +10,27 @@ jobs:
       SERVER_ID: ${{ secrets.SERVER_ID }}
     steps:
       - run: |
-          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
-          echo "::notice title=state::$(curl "${a[@]}" "$api/resources" | jq -r .attributes.current_state) http=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://p1.heavycore.in:25518/)"
-          echo "::notice title=files::$(curl "${a[@]}" "$api/files/list?directory=%2F" | jq -c '[.data[].attributes|select(.is_file)|"\(.name) \(.size) \(.modified_at[11:19])"]')"
-          x=$(curl "${a[@]}" "$api/files/contents?file=%2Fbedrock-launcher.log" | grep -E 'ERROR|Accepting|started|launcher|exit' | tail -8 | awk '{printf "%s%%0A",$0}')
-          echo "::notice title=blog::$x"
-          x=$(curl "${a[@]}" "$api/files/contents?file=%2Fserver.properties" | grep -E '^server-(port|udp)' | tr '\n' ' ')
-          echo "::notice title=props::$x"
+          pip install -q websockets
+          cat > c.py <<'PY'
+          import asyncio, json, os, re, time, urllib.request, websockets
+          base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
+          def req(path, data=None):
+              r = urllib.request.Request(api + path, data=json.dumps(data).encode() if data else None, headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'curl/8'})
+              b = urllib.request.urlopen(r).read(); return json.loads(b) if b else {}
+          async def main():
+              d = req('/websocket')['data']; out = []
+              async with websockets.connect(d['socket'], origin=base) as ws:
+                  await ws.send(json.dumps({'event': 'auth', 'args': [d['token']]}))
+                  await asyncio.sleep(2)
+                  await ws.send(json.dumps({'event': 'set state', 'args': ['start']}))
+                  end = time.time() + 45
+                  while time.time() < end:
+                      try: m = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                      except asyncio.TimeoutError: continue
+                      if m['event'] in ('console output', 'daemon message', 'daemon error', 'status', 'jwt error', 'install output'):
+                          out.append(m['event'][:6] + ' ' + re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:220])
+              print('::notice title=console::' + '%0A'.join(out[:14] + ['...'] + out[-14:]).replace('\r', '')[:3900])
+              print('::notice title=final::' + req('/resources')['attributes']['current_state'])
+          asyncio.run(main())
+          PY
+          python3 c.py
