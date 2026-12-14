@@ -10,15 +10,5 @@ jobs:
       SERVER_ID: ${{ secrets.SERVER_ID }}
     steps:
       - run: |
-          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json")
-          note() { echo "::notice title=$1::$(sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}' | head -c 3500)"; }
-          dl() { u=$(curl "${a[@]}" "$api/files/download?file=$1" | jq -r .attributes.url); echo "::add-mask::$u"; curl -sS "$u" -o "$2"; }
-          dl %2Fserver.jar s.jar
-          ls -l s.jar | awk '{print $5}' | note size
-          unzip -l s.jar | head -30 | note jar
-          unzip -p s.jar META-INF/MANIFEST.MF | note manifest
-          curl "${a[@]}" "$api/files/contents?file=%2Fbedrock-launcher.log" | tail -25 | note log
-          curl "${a[@]}" "$api/files/contents?file=%2Fserver.properties" | grep -E '^(server-port|server-portv6|online-mode|allow-list|server-name|transport|enable-lan)' | note props
-          curl "${a[@]}" "$api/startup" | jq -c '{meta, vars:[.data[].attributes|{env_variable,server_value}]}' | note startup
-          curl "${a[@]}" "$api/network/allocations" | jq -c '[.data[].attributes|{port,is_default}]' | note ports
+          curl -sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" "${PANEL_URL%/}/api/client/servers/$SERVER_ID" > r.json
+          echo "::notice title=limits::$(jq -c .attributes.feature_limits r.json)"
