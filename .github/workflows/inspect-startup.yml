@@ -1,0 +1,20 @@
+name: inspect-startup
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-fsS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          s=$(curl "${a[@]}" "$api/startup" | jq -c '{startup:.meta.startup_command, image:.meta.docker_images, vars:[.data[].attributes|{k:.env_variable,v:.server_value}]}')
+          echo "::notice title=startup::$(echo "$s" | head -c 3500)"
+          r=$(curl "${a[@]}" "$api/resources" | jq -c '.attributes')
+          echo "::notice title=resources::$r"
+          f=$(curl "${a[@]}" "$api/files/list?directory=%2F" | jq -r '[.data[].attributes.name]|join(" ")')
+          echo "::notice title=files::$f"
