@@ -1,0 +1,20 @@
+name: step5-final-check
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          curl "${a[@]}" -o /tmp/p --get --data-urlencode "file=/server.properties" "$api/files/contents"
+          echo "::notice title=seed-line::$(grep '^level-seed' /tmp/p)"
+          echo "::notice title=allowlist-line::$(grep '^allow-list' /tmp/p)"
+          echo "::notice title=state::$(curl "${a[@]}" "$api/resources" | python3 -c "import sys,json;d=json.load(sys.stdin)['attributes'];print(d['current_state'], d['resources']['memory_bytes'], d['resources']['uptime'])")"
+          echo "::notice title=worlds::$(curl "${a[@]}" "$api/files/list?directory=%2Fworlds" | python3 -c "import sys,json;print([f['attributes']['name'] for f in json.load(sys.stdin)['data']])")"
