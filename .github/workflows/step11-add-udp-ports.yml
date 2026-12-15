@@ -52,14 +52,15 @@ jobs:
           new_text = "\n".join(out)
           print("new udp/lan lines:", [l for l in out if l.startswith('server-udp-ports') or l.startswith('enable-lan-visibility')])
           c, b = req('/files/write', 'POST', data=new_text.encode(), headers={'Content-Type': 'text/plain'}, query={'file': '/server.properties'})
-          print("write:", c)
+          print("::notice title=write-status::code=" + str(c))
 
           req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
           time.sleep(10)
           req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
-          print("restart issued")
+          print("::notice title=restart::issued")
           PYEOF
-          python3 fix.py
+          echo "::notice title=pre-fix::ip=$RESOLVED_IP"
+          python3 fix.py 2>&1 | tee fixlog.txt || echo "::notice title=fix-error::$(tail -c 1500 fixlog.txt)"
           cat > cap.py <<'PY'
           import asyncio, json, os, re, time, urllib.request, websockets
           base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
@@ -79,6 +80,10 @@ jobs:
                       if m['event'] in ('console output', 'daemon message', 'daemon error', 'status'):
                           out.append(re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:260])
               print('::notice title=console::' + '%0A'.join(out[-45:]).replace('\r', '')[:3900])
-          asyncio.run(main())
+          try:
+              asyncio.run(main())
+          except Exception as e:
+              print('::notice title=cap-error::' + str(e)[:1000])
           PY
-          python3 cap.py || true
+          python3 cap.py 2>&1 | tee caplog.txt || true
+          echo "::notice title=cap-tail::$(tail -c 2000 caplog.txt | tr '\n' ' ')"
