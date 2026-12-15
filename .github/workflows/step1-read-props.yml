@@ -1,0 +1,17 @@
+name: step1-read-props
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          c=$(curl "${a[@]}" -o /tmp/r -w '%{http_code}' --get --data-urlencode "file=/server.properties" "$api/files/contents")
+          echo "::notice title=props $c::$(cat /tmp/r | sed -e 's/%/pct/g' | head -c 3500)"
