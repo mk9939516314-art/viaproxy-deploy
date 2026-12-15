@@ -47,13 +47,14 @@ jobs:
           before = listdir('/worlds')
           print("worlds before:", before)
           if before is None: raise SystemExit("cannot list /worlds")
-          if NEW in [n for n, _ in before]:
-              raise SystemExit(NEW + " already exists - not overwriting")
-
-          req('/files/create-folder', 'POST', data=json.dumps({'root': '/worlds', 'name': NEW}).encode(),
-              headers={'Content-Type': 'application/json'})
+          exists = NEW in [n for n, _ in before]
+          if exists:
+              print(NEW, "already exists - skipping upload, not overwriting")
+          else:
+              req('/files/create-folder', 'POST', data=json.dumps({'root': '/worlds', 'name': NEW}).encode(),
+                  headers={'Content-Type': 'application/json'})
           ok = bad = 0
-          for root, dirs, files in os.walk('/tmp/w'):
+          for root, dirs, files in ([] if exists else os.walk('/tmp/w')):
               rel = os.path.relpath(root, '/tmp/w')
               rel = '' if rel == '.' else rel
               for dname in dirs:
@@ -80,6 +81,9 @@ jobs:
               c, _ = req('/files/write', 'POST', data=new.encode(), headers={'Content-Type': 'text/plain'},
                          query={'file': '/server.properties'})
               print("server.properties write:", c)
+              c2, b2 = req('/files/contents', query={'file': '/server.properties'})
+              print("READBACK:", [l for l in b2.decode().split('\n') if l.startswith('level-name')])
+              print("::notice title=readback::" + str([l for l in b2.decode().split('\n') if l.startswith('level-name')]))
               req('/power', 'POST', data=json.dumps({"signal": "restart"}).encode(), headers={'Content-Type': 'application/json'})
               print("::notice title=activate::level-name switched + restart issued")
           PYEOF
