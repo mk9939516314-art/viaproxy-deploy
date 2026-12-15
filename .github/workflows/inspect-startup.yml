@@ -9,12 +9,11 @@ jobs:
       PANEL_KEY: ${{ secrets.PANEL_KEY }}
       SERVER_ID: ${{ secrets.SERVER_ID }}
     steps:
-      - run: |
+      - shell: bash
+        run: |
           api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
-          a=(-fsS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
-          s=$(curl "${a[@]}" "$api/startup" | jq -c '{startup:.meta.startup_command, image:.meta.docker_images, vars:[.data[].attributes|{k:.env_variable,v:.server_value}]}')
-          echo "::notice title=startup::$(echo "$s" | head -c 3500)"
-          r=$(curl "${a[@]}" "$api/resources" | jq -c '.attributes')
-          echo "::notice title=resources::$r"
-          f=$(curl "${a[@]}" "$api/files/list?directory=%2F" | jq -r '[.data[].attributes.name]|join(" ")')
-          echo "::notice title=files::$f"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          for ep in startup resources "files/list?directory=%2F"; do
+            c=$(curl "${a[@]}" -o /tmp/r -w '%{http_code}' "$api/$ep" || echo curlfail)
+            echo "::notice title=$ep $c::$(head -c 3000 /tmp/r | tr '\n' ' ')"
+          done
