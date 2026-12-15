@@ -1,0 +1,98 @@
+name: step4-fix-and-restart
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          pip install -q websockets
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          j=(-H "Content-Type: application/json")
+
+          echo "== kill (world may be mid-write)"
+          curl "${a[@]}" "${j[@]}" -o /dev/null -w 'kill: %{http_code}\n' -X POST -d '{"signal":"kill"}' "$api/power"
+          sleep 5
+
+          echo "== delete stale world so it regenerates with the real seed"
+          curl "${a[@]}" "${j[@]}" -o /tmp/d -w 'delete worlds: %{http_code}\n' -X POST -d '{"root":"/","files":["worlds"]}' "$api/files/delete"
+          cat /tmp/d
+
+          echo "== write server.properties RAW (no form-encoding this time)"
+          cat > props.txt <<'PROPS'
+          server-name=Bedrock Dedicated Server
+          gamemode=survival
+          force-gamemode=false
+          difficulty=easy
+          allow-cheats=false
+          max-players=50
+          online-mode=true
+          allow-list=false
+          server-port=19132
+          server-portv6=19133
+          view-distance=12
+          tick-distance=4
+          player-idle-timeout=0
+          max-threads=0
+          level-name=Bedrock level
+          level-seed=-8718370463838351696
+          default-player-permission-level=member
+          texturepack-required=false
+          content-log-file-enabled=false
+          compression-threshold=1
+          compression-algorithm=zlib
+          server-authoritative-movement=server-auth
+          player-movement-score-threshold=20
+          player-movement-action-direction-threshold=0.85
+          player-movement-distance-threshold=0.3
+          player-movement-duration-threshold-in-ms=500
+          correct-player-movement=false
+          server-authoritative-block-breaking=false
+          chat-restriction=None
+          disable-player-interaction=false
+          client-side-chunk-generation-enabled=true
+          block-network-ids-are-hashes=true
+          disable-persona=false
+          disable-custom-skins=false
+          server-build-radius-ratio=Disabled
+          PROPS
+          sed -i 's/^[[:space:]]*//' props.txt
+          c=$(curl "${a[@]}" -H 'Content-Type: text/plain' -o /tmp/w -w '%{http_code}' -X POST --data-binary @props.txt "$api/files/write?file=%2Fserver.properties")
+          echo "write server.properties: $c $(cat /tmp/w)"
+
+          echo "== verify readback"
+          curl "${a[@]}" -o /tmp/vr -w 'readback: %{http_code}\n' --get --data-urlencode "file=/server.properties" "$api/files/contents"
+          head -5 /tmp/vr
+          grep -q '^level-seed=-8718370463838351696$' /tmp/vr && echo "SEED-OK" || echo "SEED-MISSING-ABORT"
+
+          echo "== start"
+          curl "${a[@]}" "${j[@]}" -o /dev/null -w 'power start: %{http_code}\n' -X POST -d '{"signal":"start"}' "$api/power"
+
+          cat > cap.py <<'PY'
+          import asyncio, json, os, re, time, urllib.request, websockets
+          base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
+          r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'curl/8'})
+          d = json.loads(urllib.request.urlopen(r).read())['data']
+          async def main():
+              out = []
+              async with websockets.connect(d['socket'], origin=base) as ws:
+                  await ws.send(json.dumps({'event': 'auth', 'args': [d['token']]}))
+                  await asyncio.sleep(2)
+                  await ws.send(json.dumps({'event': 'send logs', 'args': [None]}))
+                  end = time.time() + 70
+                  while time.time() < end:
+                      try: m = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                      except asyncio.TimeoutError: continue
+                      except Exception: break
+                      if m['event'] in ('console output', 'daemon message', 'daemon error', 'status'):
+                          out.append(re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:260])
+              print('::notice title=console::' + '%0A'.join(out[-45:]).replace('\r', '')[:3900])
+          asyncio.run(main())
+          PY
+          python3 cap.py || true
