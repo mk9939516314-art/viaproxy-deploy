@@ -1,0 +1,17 @@
+name: check-admin-key
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          base="${PANEL_URL%/}"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          c=$(curl "${a[@]}" -o /tmp/r -w '%{http_code}' "$base/api/application/servers?per_page=1")
+          echo "::notice title=app-api $c::$(head -c 500 /tmp/r)"
