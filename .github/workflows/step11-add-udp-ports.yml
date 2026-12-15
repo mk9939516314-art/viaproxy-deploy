@@ -11,10 +11,9 @@ jobs:
     steps:
       - shell: bash
         run: |
-          echo "== resolve node public ip (runner has normal internet, our sandbox doesn't) =="
-          getent hosts p1.heavycore.in || true
           IP=$(getent hosts p1.heavycore.in | awk '{print $1}' | head -1)
-          echo "resolved: $IP"
+          if [ -z "$IP" ]; then IP=$(python3 -c "import socket;print(socket.gethostbyname('p1.heavycore.in'))" 2>/dev/null || true); fi
+          echo "::notice title=resolve::ip='$IP'"
           echo "RESOLVED_IP=$IP" >> "$GITHUB_ENV"
       - shell: bash
         run: |
