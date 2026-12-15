@@ -1,0 +1,80 @@
+name: step12-fix-seed-only
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          pip install -q websockets
+          cat > fix.py <<'PYEOF'
+          import json, os, urllib.request, urllib.parse, time
+          base = os.environ['PANEL_URL'].rstrip('/')
+          key = os.environ['PANEL_KEY']
+          sid = os.environ['SERVER_ID']
+          api = f"{base}/api/client/servers/{sid}"
+
+          def req(path, method='GET', data=None, headers=None, query=None):
+              url = api + path
+              if query: url += '?' + urllib.parse.urlencode(query)
+              h = {'Authorization': f'Bearer {key}', 'Accept': 'application/json', 'User-Agent': 'curl/8'}
+              if headers: h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  resp = urllib.request.urlopen(r)
+                  return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+
+          req('/power', 'POST', data=json.dumps({"signal": "kill"}).encode(), headers={'Content-Type': 'application/json'})
+          time.sleep(5)
+
+          c, b = req('/files/delete', 'POST', data=json.dumps({"root": "/", "files": ["worlds"]}).encode(), headers={'Content-Type': 'application/json'})
+          print("::notice title=delete-worlds::code=" + str(c))
+
+          c, b = req('/files/contents', query={'file': '/server.properties'})
+          text = b.decode()
+          new_text = text.replace('level-seed=-8718370463838351696', 'level-seed=8718370463838351696')
+          changed = 'level-seed=8718370463838351696' in new_text
+          print("::notice title=seed-replaced::" + str(changed))
+          c, b = req('/files/write', 'POST', data=new_text.encode(), headers={'Content-Type': 'text/plain'}, query={'file': '/server.properties'})
+          print("::notice title=write-status::code=" + str(c))
+
+          c, b = req('/files/contents', query={'file': '/server.properties'})
+          line = [l for l in b.decode().split('\n') if l.startswith('level-seed')]
+          print("::notice title=seed-readback::" + str(line))
+
+          req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
+          print("::notice title=restart::issued")
+          PYEOF
+          python3 fix.py
+          cat > cap.py <<'PY'
+          import asyncio, json, os, re, time, urllib.request, websockets
+          base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
+          r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'curl/8'})
+          d = json.loads(urllib.request.urlopen(r).read())['data']
+          async def main():
+              out = []
+              async with websockets.connect(d['socket'], origin=base) as ws:
+                  await ws.send(json.dumps({'event': 'auth', 'args': [d['token']]}))
+                  await asyncio.sleep(2)
+                  await ws.send(json.dumps({'event': 'send logs', 'args': [None]}))
+                  end = time.time() + 60
+                  while time.time() < end:
+                      try: m = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                      except asyncio.TimeoutError: continue
+                      except Exception: break
+                      if m['event'] in ('console output', 'daemon message', 'daemon error', 'status'):
+                          out.append(re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:260])
+              print('::notice title=console::' + '%0A'.join(out[-40:]).replace('\r', '')[:3900])
+          try:
+              asyncio.run(main())
+          except Exception as e:
+              print('::notice title=cap-error::' + str(e)[:800])
+          PY
+          python3 cap.py || true
