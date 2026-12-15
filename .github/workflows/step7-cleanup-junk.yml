@@ -1,0 +1,20 @@
+name: step7-cleanup-junk
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -H "Content-Type: application/json" -A curl/8)
+          body='{"root":"/","files":["bedrock.jar","forge-26.4-67.0.4-shim.jar","server.jar","viaproxy.jar","run.bat","run.sh","user_jvm_args.txt","installer.jar.log","bedrock-launcher.log","server.properties.java-backup"]}'
+          c=$(curl "${a[@]}" -o /tmp/d -w '%{http_code}' -X POST -d "$body" "$api/files/delete")
+          echo "delete: $c $(cat /tmp/d)"
+          j=$(curl "${a[@]}" "$api/files/list?directory=%2F")
+          echo "::notice title=root-after::$(echo "$j" | python3 -c "import sys,json;d=json.load(sys.stdin)['data'];print([f['attributes']['name']+('/' if not f['attributes']['is_file'] else '') for f in d])" | head -c 3800)"
