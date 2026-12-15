@@ -1,0 +1,26 @@
+name: step10-get-allocation
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          j=$(curl "${a[@]}" "$api")
+          echo "::notice title=allocations::$(echo "$j" | python3 -c "
+          import sys,json
+          d=json.load(sys.stdin)['attributes']
+          print(json.dumps(d.get('relationships',{}).get('allocations',{}).get('data',[])))
+          " | head -c 3900)"
+          echo "::notice title=server-attrs::$(echo "$j" | python3 -c "
+          import sys,json
+          d=json.load(sys.stdin)['attributes']
+          print({k:d.get(k) for k in ('identifier','name','node','sftp_details') if k in d})
+          ")"
