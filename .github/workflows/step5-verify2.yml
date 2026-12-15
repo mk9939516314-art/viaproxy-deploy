@@ -1,0 +1,23 @@
+name: step5-verify2
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          c=$(curl "${a[@]}" -o /tmp/r -w '%{http_code}' --get --data-urlencode "file=/server.properties" "$api/files/contents")
+          grep -q '^level-seed=-8718370463838351696$' /tmp/r && echo "SEED CONFIRMED" || echo "SEED NOT FOUND"
+          grep -q '^allow-list=false$' /tmp/r && echo "ALLOWLIST OFF CONFIRMED"
+          echo "::notice title=props::$(head -c 1500 /tmp/r)"
+          r=$(curl "${a[@]}" "$api/resources")
+          echo "::notice title=state::$r"
+          f=$(curl "${a[@]}" --get --data-urlencode "directory=/worlds" "$api/files/list" | python3 -c "import sys,json;print([x['attributes']['name'] for x in json.load(sys.stdin)['data']])")
+          echo "::notice title=worldsdir::$f"
