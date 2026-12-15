@@ -1,0 +1,86 @@
+name: upload-new-world
+on:
+  workflow_dispatch:
+    inputs:
+      activate:
+        description: "true = server.properties me level-name badal ke restart (backup banta hai). false = sirf upload"
+        default: "false"
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      ACTIVATE: ${{ github.event.inputs.activate }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          mkdir -p /tmp/w && unzip -q worlds/Mace_Spear_Sword_PvP_Map_V5/*.mcworld -d /tmp/w
+          cat > up.py <<'PYEOF'
+          import json, os, urllib.request, urllib.parse, time
+          base = os.environ['PANEL_URL'].rstrip('/')
+          key = os.environ['PANEL_KEY']
+          sid = os.environ['SERVER_ID']
+          api = f"{base}/api/client/servers/{sid}"
+          NEW = "Mace_Spear_Sword_PvP_V5"
+
+          def req(path, method='GET', data=None, headers=None, query=None):
+              url = api + path
+              if query: url += '?' + urllib.parse.urlencode(query)
+              h = {'Authorization': f'Bearer {key}', 'Accept': 'application/json', 'User-Agent': 'curl/8'}
+              if headers: h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  resp = urllib.request.urlopen(r); return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+
+          def listdir(d):
+              c, b = req('/files/list', query={'directory': d})
+              if c != 200: return None
+              return [(f['attributes']['name'], f['attributes']['is_file']) for f in json.loads(b)['data']]
+
+          before = listdir('/worlds')
+          print("worlds before:", before)
+          if before is None: raise SystemExit("cannot list /worlds")
+          if NEW in [n for n, _ in before]:
+              raise SystemExit(NEW + " already exists - not overwriting")
+
+          req('/files/create-folder', 'POST', data=json.dumps({'root': '/worlds', 'name': NEW}).encode(),
+              headers={'Content-Type': 'application/json'})
+          ok = bad = 0
+          for root, dirs, files in os.walk('/tmp/w'):
+              rel = os.path.relpath(root, '/tmp/w')
+              rel = '' if rel == '.' else rel
+              for dname in dirs:
+                  parent = '/worlds/' + NEW + ('/' + rel if rel else '')
+                  req('/files/create-folder', 'POST', data=json.dumps({'root': parent, 'name': dname}).encode(),
+                      headers={'Content-Type': 'application/json'})
+              for fn in files:
+                  dest = '/worlds/' + NEW + ('/' + rel if rel else '') + '/' + fn
+                  c, b = req('/files/write', 'POST', data=open(os.path.join(root, fn), 'rb').read(),
+                             headers={'Content-Type': 'application/octet-stream'}, query={'file': dest})
+                  if c in (200, 204): ok += 1
+                  else: bad += 1; print("FAIL", dest, c, b[:200])
+          print(f"uploaded ok={ok} failed={bad}")
+          print("worlds after:", listdir('/worlds'))
+          print("new world top-level:", listdir('/worlds/' + NEW))
+          print("::notice title=upload::ok=%d failed=%d worlds=%s" % (ok, bad, [n for n, _ in listdir('/worlds')]))
+
+          if os.environ.get('ACTIVATE') == 'true' and bad == 0:
+              c, b = req('/files/contents', query={'file': '/server.properties'})
+              txt = b.decode()
+              req('/files/write', 'POST', data=txt.encode(), headers={'Content-Type': 'text/plain'},
+                  query={'file': '/server.properties.bak-before-mace-world'})
+              new = '\n'.join(('level-name=' + NEW) if l.startswith('level-name=') else l for l in txt.split('\n'))
+              c, _ = req('/files/write', 'POST', data=new.encode(), headers={'Content-Type': 'text/plain'},
+                         query={'file': '/server.properties'})
+              print("server.properties write:", c)
+              req('/power', 'POST', data=json.dumps({"signal": "restart"}).encode(), headers={'Content-Type': 'application/json'})
+              print("::notice title=activate::level-name switched + restart issued")
+          PYEOF
+          python3 up.py
