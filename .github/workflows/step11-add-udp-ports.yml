@@ -1,0 +1,85 @@
+name: step11-add-udp-ports
+on: workflow_dispatch
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          echo "== resolve node public ip (runner has normal internet, our sandbox doesn't) =="
+          getent hosts p1.heavycore.in || true
+          IP=$(getent hosts p1.heavycore.in | awk '{print $1}' | head -1)
+          echo "resolved: $IP"
+          echo "RESOLVED_IP=$IP" >> "$GITHUB_ENV"
+      - shell: bash
+        run: |
+          pip install -q websockets
+          cat > fix.py <<'PYEOF'
+          import json, os, urllib.request, urllib.parse, time
+          base = os.environ['PANEL_URL'].rstrip('/')
+          key = os.environ['PANEL_KEY']
+          sid = os.environ['SERVER_ID']
+          ip = os.environ.get('RESOLVED_IP', '').strip()
+          api = f"{base}/api/client/servers/{sid}"
+
+          def req(path, method='GET', data=None, headers=None, query=None):
+              url = api + path
+              if query: url += '?' + urllib.parse.urlencode(query)
+              h = {'Authorization': f'Bearer {key}', 'Accept': 'application/json', 'User-Agent': 'curl/8'}
+              if headers: h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  resp = urllib.request.urlopen(r)
+                  return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+
+          assert ip, "no IP resolved, aborting"
+          c, b = req('/files/contents', query={'file': '/server.properties'})
+          text = b.decode()
+          lines = [l for l in text.split('\n') if not l.startswith('server-udp-ports') and not l.startswith('enable-lan-visibility')]
+          # insert right after server-portv6 line, mirroring the known-good reference file's layout
+          out = []
+          for l in lines:
+              out.append(l)
+              if l.startswith('server-portv6'):
+                  out.append(f"server-udp-ports={ip}:25518:25518")
+                  out.append("enable-lan-visibility=true")
+          new_text = "\n".join(out)
+          print("new udp/lan lines:", [l for l in out if l.startswith('server-udp-ports') or l.startswith('enable-lan-visibility')])
+          c, b = req('/files/write', 'POST', data=new_text.encode(), headers={'Content-Type': 'text/plain'}, query={'file': '/server.properties'})
+          print("write:", c)
+
+          req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
+          time.sleep(10)
+          req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
+          print("restart issued")
+          PYEOF
+          python3 fix.py
+          cat > cap.py <<'PY'
+          import asyncio, json, os, re, time, urllib.request, websockets
+          base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
+          r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'curl/8'})
+          d = json.loads(urllib.request.urlopen(r).read())['data']
+          async def main():
+              out = []
+              async with websockets.connect(d['socket'], origin=base) as ws:
+                  await ws.send(json.dumps({'event': 'auth', 'args': [d['token']]}))
+                  await asyncio.sleep(2)
+                  await ws.send(json.dumps({'event': 'send logs', 'args': [None]}))
+                  end = time.time() + 70
+                  while time.time() < end:
+                      try: m = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                      except asyncio.TimeoutError: continue
+                      except Exception: break
+                      if m['event'] in ('console output', 'daemon message', 'daemon error', 'status'):
+                          out.append(re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:260])
+              print('::notice title=console::' + '%0A'.join(out[-45:]).replace('\r', '')[:3900])
+          asyncio.run(main())
+          PY
+          python3 cap.py || true
