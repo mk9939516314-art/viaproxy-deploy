@@ -12,116 +12,115 @@ jobs:
       - shell: bash
         run: |
           pip install -q websockets
-          python3 - <<'PYEOF'
-import json, os, urllib.request, urllib.parse, uuid, time
+          cat > install.py <<'PYEOF'
+          import json, os, urllib.request, urllib.parse, uuid, time
 
-base = os.environ['PANEL_URL'].rstrip('/')
-key = os.environ['PANEL_KEY']
-sid = os.environ['SERVER_ID']
-api = f"{base}/api/client/servers/{sid}"
+          base = os.environ['PANEL_URL'].rstrip('/')
+          key = os.environ['PANEL_KEY']
+          sid = os.environ['SERVER_ID']
+          api = f"{base}/api/client/servers/{sid}"
 
-def req(path, method='GET', data=None, headers=None, query=None):
-    url = api + path
-    if query:
-        url += '?' + urllib.parse.urlencode(query)
-    h = {'Authorization': f'Bearer {key}', 'Accept': 'application/json', 'User-Agent': 'curl/8'}
-    if headers: h.update(headers)
-    r = urllib.request.Request(url, data=data, headers=h, method=method)
-    try:
-        resp = urllib.request.urlopen(r)
-        return resp.status, resp.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
+          def req(path, method='GET', data=None, headers=None, query=None):
+              url = api + path
+              if query:
+                  url += '?' + urllib.parse.urlencode(query)
+              h = {'Authorization': f'Bearer {key}', 'Accept': 'application/json', 'User-Agent': 'curl/8'}
+              if headers: h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  resp = urllib.request.urlopen(r)
+                  return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
 
-def write_file(path, content):
-    c, b = req('/files/write', 'POST', data=content.encode(), headers={'Content-Type': 'text/plain'}, query={'file': '/' + path})
-    print(f"write {path}: {c}")
-    return c == 204 or c == 200
+          def write_file(path, content):
+              c, b = req('/files/write', 'POST', data=content.encode(), headers={'Content-Type': 'text/plain'}, query={'file': '/' + path})
+              print(f"write {path}: {c}")
+              return c in (200, 204)
 
-LEVEL = "Bedrock level"
+          LEVEL = "Bedrock level"
 
-packs = [
-  dict(slug="no-fire-spread", name="No Fire Spread (Anti-Lag)",
-       desc="Stops fire spreading block to block; fire spread recalculates constantly and is a top lag source.",
-       setup=["gamerule dofiretick false"]),
-  dict(slug="no-mob-griefing", name="No Mob Griefing (Anti-Lag)",
-       desc="Stops creepers/endermen etc changing blocks; every mob block-change forces extra chunk updates.",
-       setup=["gamerule mobgriefing false"]),
-  dict(slug="weather-lock", name="Weather Lock (Anti-Lag)",
-       desc="Disables the automatic weather cycle; rain/thunder forces extra lighting and particle updates.",
-       setup=["gamerule doweathercycle false", "weather clear"]),
-  dict(slug="no-phantom-insomnia", name="No Phantom Spawning (Anti-Lag)",
-       desc="Stops sleep-deprivation tracking/phantom spawning, a background check run for every player.",
-       setup=["gamerule doinsomnia false"]),
-  dict(slug="low-random-tick", name="Lower Random Tick Speed (Anti-Lag)",
-       desc="Reduces how often crops/leaves/fire are randomly ticked for growth/decay per chunk.",
-       setup=["gamerule randomtickspeed 1"]),
-  dict(slug="immediate-respawn", name="Immediate Respawn (Anti-Lag)",
-       desc="Skips the respawn-screen delay so dead players don't sit idling on both client and server.",
-       setup=["gamerule doimmediaterespawn true"]),
-  dict(slug="daylight-cycle-lock", name="Daylight Cycle Lock (Anti-Lag)",
-       desc="Freezes day/night at its current time, saving constant per-tick light recalculation. Stops day/night changing.",
-       setup=["gamerule dodaylightcycle false"]),
-  dict(slug="falling-block-cleanup", name="Falling Block Cleanup (Anti-Lag)",
-       desc="Every 5s clears stuck 'falling block' entities (sand/gravel from TNT/dupers). Real falling blocks finish in under a second, so this is always safe.",
-       interval=100, cleanup=["kill @e[type=falling_block]"]),
-  dict(slug="potion-cloud-cleanup", name="Lingering Potion Cloud Cleanup (Anti-Lag)",
-       desc="Every 10s clears leftover lingering-potion gas clouds; purely visual leftovers that are still ticking entities.",
-       interval=200, cleanup=["kill @e[type=area_effect_cloud]"]),
-  dict(slug="xp-orb-safety-cap", name="XP Orb Safety Cap (Anti-Lag)",
-       desc="Only acts when 300+ XP orbs pile up (big AFK farms); trims the count back. Leaves normal play untouched.",
-       interval=100, cleanup=[
-           "scoreboard objectives add xp_cnt dummy",
-           "scoreboard players set c xp_cnt 0",
-           "execute as @e[type=xp_orb] run scoreboard players add c xp_cnt 1",
-           "execute if score c xp_cnt matches 300.. run kill @e[type=xp_orb,c=150]",
-       ]),
-]
+          packs = [
+            dict(slug="no-fire-spread", name="No Fire Spread (Anti-Lag)",
+                 desc="Stops fire spreading block to block; fire spread recalculates constantly and is a top lag source.",
+                 setup=["gamerule dofiretick false"]),
+            dict(slug="no-mob-griefing", name="No Mob Griefing (Anti-Lag)",
+                 desc="Stops creepers/endermen etc changing blocks; every mob block-change forces extra chunk updates.",
+                 setup=["gamerule mobgriefing false"]),
+            dict(slug="weather-lock", name="Weather Lock (Anti-Lag)",
+                 desc="Disables the automatic weather cycle; rain/thunder forces extra lighting and particle updates.",
+                 setup=["gamerule doweathercycle false", "weather clear"]),
+            dict(slug="no-phantom-insomnia", name="No Phantom Spawning (Anti-Lag)",
+                 desc="Stops sleep-deprivation tracking/phantom spawning, a background check run for every player.",
+                 setup=["gamerule doinsomnia false"]),
+            dict(slug="low-random-tick", name="Lower Random Tick Speed (Anti-Lag)",
+                 desc="Reduces how often crops/leaves/fire are randomly ticked for growth/decay per chunk.",
+                 setup=["gamerule randomtickspeed 1"]),
+            dict(slug="immediate-respawn", name="Immediate Respawn (Anti-Lag)",
+                 desc="Skips the respawn-screen delay so dead players don't sit idling on both client and server.",
+                 setup=["gamerule doimmediaterespawn true"]),
+            dict(slug="daylight-cycle-lock", name="Daylight Cycle Lock (Anti-Lag)",
+                 desc="Freezes day/night at its current time, saving constant per-tick light recalculation. Stops day/night changing.",
+                 setup=["gamerule dodaylightcycle false"]),
+            dict(slug="falling-block-cleanup", name="Falling Block Cleanup (Anti-Lag)",
+                 desc="Every 5s clears stuck 'falling block' entities (sand/gravel from TNT/dupers); real ones finish in under a second, so this is always safe.",
+                 interval=100, cleanup=["kill @e[type=falling_block]"]),
+            dict(slug="potion-cloud-cleanup", name="Lingering Potion Cloud Cleanup (Anti-Lag)",
+                 desc="Every 10s clears leftover lingering-potion gas clouds; purely visual leftovers that are still ticking entities.",
+                 interval=200, cleanup=["kill @e[type=area_effect_cloud]"]),
+            dict(slug="xp-orb-safety-cap", name="XP Orb Safety Cap (Anti-Lag)",
+                 desc="Only acts when 300+ XP orbs pile up (big AFK farms); trims the count back. Leaves normal play untouched.",
+                 interval=100, cleanup=[
+                     "scoreboard objectives add xp_cnt dummy",
+                     "scoreboard players set c xp_cnt 0",
+                     "execute as @e[type=xp_orb] run scoreboard players add c xp_cnt 1",
+                     "execute if score c xp_cnt matches 300.. run kill @e[type=xp_orb,c=150]",
+                 ]),
+          ]
 
-pack_ids = []
-for p in packs:
-    header_uuid = str(uuid.uuid4())
-    module_uuid = str(uuid.uuid4())
-    pack_ids.append({"pack_id": header_uuid, "version": [1, 0, 0]})
-    base_path = f"behavior_packs/{p['slug']}"
-    manifest = {
-        "format_version": 2,
-        "header": {"name": p["name"], "description": p["desc"][:120],
-                    "uuid": header_uuid, "version": [1, 0, 0], "min_engine_version": [1, 20, 0]},
-        "modules": [{"type": "data", "uuid": module_uuid, "version": [1, 0, 0]}],
-    }
-    write_file(f"{base_path}/manifest.json", json.dumps(manifest, indent=2))
-    write_file(f"{base_path}/functions/tick.json", json.dumps({"values": ["main"]}))
+          pack_ids = []
+          for p in packs:
+              header_uuid = str(uuid.uuid4())
+              module_uuid = str(uuid.uuid4())
+              pack_ids.append({"pack_id": header_uuid, "version": [1, 0, 0]})
+              base_path = f"behavior_packs/{p['slug']}"
+              manifest = {
+                  "format_version": 2,
+                  "header": {"name": p["name"], "description": p["desc"][:120],
+                              "uuid": header_uuid, "version": [1, 0, 0], "min_engine_version": [1, 20, 0]},
+                  "modules": [{"type": "data", "uuid": module_uuid, "version": [1, 0, 0]}],
+              }
+              write_file(f"{base_path}/manifest.json", json.dumps(manifest, indent=2))
+              write_file(f"{base_path}/functions/tick.json", json.dumps({"values": ["main"]}))
 
-    if "setup" in p:
-        main_fn = (
-            f"scoreboard objectives add al_init dummy\n"
-            f"execute unless score {p['slug']} al_init matches 1 run function apply\n"
-            f"execute unless score {p['slug']} al_init matches 1 run scoreboard players set {p['slug']} al_init 1\n"
-        )
-        write_file(f"{base_path}/functions/main.mcfunction", main_fn)
-        write_file(f"{base_path}/functions/apply.mcfunction", "\n".join(p["setup"]) + "\n")
-    else:
-        iv = p["interval"]
-        main_fn = (
-            f"scoreboard objectives add {p['slug']}_clk dummy\n"
-            f"scoreboard players add g {p['slug']}_clk 1\n"
-            f"execute if score g {p['slug']}_clk matches {iv}.. run function cleanup\n"
-            f"execute if score g {p['slug']}_clk matches {iv}.. run scoreboard players set g {p['slug']}_clk 0\n"
-        )
-        write_file(f"{base_path}/functions/main.mcfunction", main_fn)
-        write_file(f"{base_path}/functions/cleanup.mcfunction", "\n".join(p["cleanup"]) + "\n")
+              if "setup" in p:
+                  main_fn = (
+                      f"scoreboard objectives add al_init dummy\n"
+                      f"execute unless score {p['slug']} al_init matches 1 run function apply\n"
+                      f"execute unless score {p['slug']} al_init matches 1 run scoreboard players set {p['slug']} al_init 1\n"
+                  )
+                  write_file(f"{base_path}/functions/main.mcfunction", main_fn)
+                  write_file(f"{base_path}/functions/apply.mcfunction", "\n".join(p["setup"]) + "\n")
+              else:
+                  iv = p["interval"]
+                  main_fn = (
+                      f"scoreboard objectives add {p['slug']}_clk dummy\n"
+                      f"scoreboard players add g {p['slug']}_clk 1\n"
+                      f"execute if score g {p['slug']}_clk matches {iv}.. run function cleanup\n"
+                      f"execute if score g {p['slug']}_clk matches {iv}.. run scoreboard players set g {p['slug']}_clk 0\n"
+                  )
+                  write_file(f"{base_path}/functions/main.mcfunction", main_fn)
+                  write_file(f"{base_path}/functions/cleanup.mcfunction", "\n".join(p["cleanup"]) + "\n")
 
-write_file(f"worlds/{LEVEL}/world_behavior_packs.json", json.dumps(pack_ids, indent=2))
-print("PACKS INSTALLED:", len(packs))
+          write_file(f"worlds/{LEVEL}/world_behavior_packs.json", json.dumps(pack_ids, indent=2))
+          print("PACKS INSTALLED:", len(packs))
 
-# restart to load packs
-req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
-time.sleep(10)
-req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
-print("restart issued")
-PYEOF
-
+          req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
+          time.sleep(10)
+          req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
+          print("restart issued")
+          PYEOF
+          python3 install.py
           cat > cap.py <<'PY'
           import asyncio, json, os, re, time, urllib.request, websockets
           base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
