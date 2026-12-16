@@ -1,6 +1,7 @@
 name: step13-install-resource-packs
 on: workflow_dispatch
-permissions: {}
+permissions:
+  contents: read
 jobs:
   j:
     runs-on: ubuntu-latest
