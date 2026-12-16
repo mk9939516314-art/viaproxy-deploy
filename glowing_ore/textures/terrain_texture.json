@@ -1,0 +1,56 @@
+{
+  "resource_pack_name": "glowing_ores",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "glow_coal_ore": {
+      "textures": "textures/blocks/glow_coal"
+    },
+    "glow_deepslate_coal_ore": {
+      "textures": "textures/blocks/glow_coal"
+    },
+    "glow_iron_ore": {
+      "textures": "textures/blocks/glow_iron"
+    },
+    "glow_deepslate_iron_ore": {
+      "textures": "textures/blocks/glow_iron"
+    },
+    "glow_copper_ore": {
+      "textures": "textures/blocks/glow_copper"
+    },
+    "glow_deepslate_copper_ore": {
+      "textures": "textures/blocks/glow_copper"
+    },
+    "glow_gold_ore": {
+      "textures": "textures/blocks/glow_gold"
+    },
+    "glow_deepslate_gold_ore": {
+      "textures": "textures/blocks/glow_gold"
+    },
+    "glow_redstone_ore": {
+      "textures": "textures/blocks/glow_redstone"
+    },
+    "glow_deepslate_redstone_ore": {
+      "textures": "textures/blocks/glow_redstone"
+    },
+    "glow_lapis_ore": {
+      "textures": "textures/blocks/glow_lapis"
+    },
+    "glow_deepslate_lapis_ore": {
+      "textures": "textures/blocks/glow_lapis"
+    },
+    "glow_diamond_ore": {
+      "textures": "textures/blocks/glow_diamond"
+    },
+    "glow_deepslate_diamond_ore": {
+      "textures": "textures/blocks/glow_diamond"
+    },
+    "glow_emerald_ore": {
+      "textures": "textures/blocks/glow_emerald"
+    },
+    "glow_deepslate_emerald_ore": {
+      "textures": "textures/blocks/glow_emerald"
+    }
+  },
+  "padding": 8,
+  "num_mip_levels": 4
+}

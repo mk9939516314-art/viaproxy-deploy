@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Glowing Ores",
+    "description": "Self-made pack: makes ore blocks render bright/glowing so they stand out.",
+    "uuid": "3d3a8a85-2243-4be1-b16c-273a2478b16a",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      20,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "dac3ccd1-2d07-4ea3-a4b6-06aaaf81d90b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

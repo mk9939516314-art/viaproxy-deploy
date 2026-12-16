@@ -1,0 +1,71 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "minecraft:coal_ore": {
+    "textures": "glow_coal_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_coal_ore": {
+    "textures": "glow_deepslate_coal_ore",
+    "sound": "stone"
+  },
+  "minecraft:iron_ore": {
+    "textures": "glow_iron_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_iron_ore": {
+    "textures": "glow_deepslate_iron_ore",
+    "sound": "stone"
+  },
+  "minecraft:copper_ore": {
+    "textures": "glow_copper_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_copper_ore": {
+    "textures": "glow_deepslate_copper_ore",
+    "sound": "stone"
+  },
+  "minecraft:gold_ore": {
+    "textures": "glow_gold_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_gold_ore": {
+    "textures": "glow_deepslate_gold_ore",
+    "sound": "stone"
+  },
+  "minecraft:redstone_ore": {
+    "textures": "glow_redstone_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_redstone_ore": {
+    "textures": "glow_deepslate_redstone_ore",
+    "sound": "stone"
+  },
+  "minecraft:lapis_ore": {
+    "textures": "glow_lapis_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_lapis_ore": {
+    "textures": "glow_deepslate_lapis_ore",
+    "sound": "stone"
+  },
+  "minecraft:diamond_ore": {
+    "textures": "glow_diamond_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_diamond_ore": {
+    "textures": "glow_deepslate_diamond_ore",
+    "sound": "stone"
+  },
+  "minecraft:emerald_ore": {
+    "textures": "glow_emerald_ore",
+    "sound": "stone"
+  },
+  "minecraft:deepslate_emerald_ore": {
+    "textures": "glow_deepslate_emerald_ore",
+    "sound": "stone"
+  }
+}
