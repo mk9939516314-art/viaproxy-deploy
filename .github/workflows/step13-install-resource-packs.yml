@@ -29,14 +29,26 @@ jobs:
               h = dict(H)
               if headers: h.update(headers)
               r = urllib.request.Request(url, data=data, headers=h, method=method)
-              try:
-                  resp = urllib.request.urlopen(r)
-                  return resp.status, resp.read()
-              except urllib.error.HTTPError as e:
-                  return e.code, e.read()
+              for attempt in range(4):
+                  try:
+                      resp = urllib.request.urlopen(r, timeout=60)
+                      return resp.status, resp.read()
+                  except urllib.error.HTTPError as e:
+                      body = e.read()
+                      if e.code in (500, 502, 503, 504) and attempt < 3:
+                          time.sleep(6); continue
+                      return e.code, body
+                  except Exception as e:
+                      if attempt < 3:
+                          time.sleep(6); continue
+                      return 0, str(e).encode()
 
           def write_file(path, content_bytes):
-              c, b = req('/files/write', 'POST', data=content_bytes, headers={'Content-Type': 'text/plain'}, query={'file': '/' + path})
+              try:
+                  c, b = req('/files/write', 'POST', data=content_bytes, headers={'Content-Type': 'text/plain'}, query={'file': '/' + path})
+              except Exception as e:
+                  print(f"::notice title=write-error::{path} -> {str(e)[:300]}")
+                  return False
               print(f"::notice title=write::{path} -> {c}")
               return c in (200, 204)
 
@@ -63,45 +75,63 @@ jobs:
 
           LEVEL = "Bedrock level"
 
-          # 1) upload the two real resource packs via upload+decompress
-          upload_and_extract("assets/Boron.zip", "resource_packs/Boron")
-          upload_and_extract("assets/LaNature.zip", "resource_packs/LaNature")
+          try:
+              # 1) upload the two real resource packs via upload+decompress
+              try:
+                  upload_and_extract("assets/Boron.zip", "resource_packs/Boron")
+              except Exception as e:
+                  print(f"::notice title=boron-error::{str(e)[:300]}")
+              try:
+                  upload_and_extract("assets/LaNature.zip", "resource_packs/LaNature")
+              except Exception as e:
+                  print(f"::notice title=lanature-error::{str(e)[:300]}")
 
-          # 2) upload the self-made Glowing Ores pack (small, write file-by-file)
-          for root, dirs, files in os.walk("glowing_ore"):
-              for fn in files:
-                  local = os.path.join(root, fn)
-                  remote = local.replace("glowing_ore", "resource_packs/GlowingOres", 1)
-                  with open(local, 'rb') as f:
-                      write_file(remote, f.read())
+              # 2) upload the self-made Glowing Ores pack (small, write file-by-file)
+              for root, dirs, files in os.walk("glowing_ore"):
+                  for fn in files:
+                      local = os.path.join(root, fn)
+                      remote = local.replace("glowing_ore", "resource_packs/GlowingOres", 1)
+                      try:
+                          with open(local, 'rb') as f:
+                              write_file(remote, f.read())
+                      except Exception as e:
+                          print(f"::notice title=glow-write-error::{local} -> {str(e)[:300]}")
 
-          # 3) rebuild world_resource_packs.json for all 3
-          resource_packs = [
-              {"pack_id": "c0ae4be7-db8d-450d-8846-ee50cbec58b7", "version": [4, 0, 2]},      # Boron
-              {"pack_id": "77b7f249-02b7-4f27-9e35-66f004d689c4", "version": [1, 0, 93]},     # La Nature
-              {"pack_id": "3d3a8a85-2243-4be1-b16c-273a2478b16a", "version": [1, 0, 0]},      # Glowing Ores (ours)
-          ]
-          write_file(f"worlds/{LEVEL}/world_resource_packs.json", json.dumps(resource_packs, indent=2).encode())
+              # 3) rebuild world_resource_packs.json for all 3
+              resource_packs = [
+                  {"pack_id": "c0ae4be7-db8d-450d-8846-ee50cbec58b7", "version": [4, 0, 2]},      # Boron
+                  {"pack_id": "77b7f249-02b7-4f27-9e35-66f004d689c4", "version": [1, 0, 93]},     # La Nature
+                  {"pack_id": "3d3a8a85-2243-4be1-b16c-273a2478b16a", "version": [1, 0, 0]},      # Glowing Ores (ours)
+              ]
+              write_file(f"worlds/{LEVEL}/world_resource_packs.json", json.dumps(resource_packs, indent=2).encode())
 
-          # 4) rebuild world_behavior_packs.json by reading the 10 existing anti-lag packs' manifests
-          slugs = ["no-fire-spread","no-mob-griefing","weather-lock","no-phantom-insomnia","low-random-tick",
-                   "immediate-respawn","daylight-cycle-lock","falling-block-cleanup","potion-cloud-cleanup","xp-orb-safety-cap"]
-          behavior_packs = []
-          for slug in slugs:
-              c, b = req('/files/contents', query={'file': f'/behavior_packs/{slug}/manifest.json'})
-              if c == 200:
-                  m = json.loads(b)
-                  behavior_packs.append({"pack_id": m["header"]["uuid"], "version": m["header"]["version"]})
-              else:
-                  print(f"::notice title=manifest-missing::{slug} code={c}")
-          write_file(f"worlds/{LEVEL}/world_behavior_packs.json", json.dumps(behavior_packs, indent=2).encode())
-          print(f"::notice title=packs-restored::behavior={len(behavior_packs)} resource={len(resource_packs)}")
+              # 4) rebuild world_behavior_packs.json by reading the 10 existing anti-lag packs' manifests
+              slugs = ["no-fire-spread","no-mob-griefing","weather-lock","no-phantom-insomnia","low-random-tick",
+                       "immediate-respawn","daylight-cycle-lock","falling-block-cleanup","potion-cloud-cleanup","xp-orb-safety-cap"]
+              behavior_packs = []
+              for slug in slugs:
+                  try:
+                      c, b = req('/files/contents', query={'file': f'/behavior_packs/{slug}/manifest.json'})
+                      if c == 200:
+                          m = json.loads(b)
+                          behavior_packs.append({"pack_id": m["header"]["uuid"], "version": m["header"]["version"]})
+                      else:
+                          print(f"::notice title=manifest-missing::{slug} code={c}")
+                  except Exception as e:
+                      print(f"::notice title=manifest-error::{slug} -> {str(e)[:300]}")
+              write_file(f"worlds/{LEVEL}/world_behavior_packs.json", json.dumps(behavior_packs, indent=2).encode())
+              print(f"::notice title=packs-restored::behavior={len(behavior_packs)} resource={len(resource_packs)}")
+          except Exception as e:
+              print(f"::notice title=fatal-error::{str(e)[:500]}")
 
-          # 5) restart
-          req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
-          time.sleep(10)
-          req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
-          print("::notice title=restart::issued")
+          # 5) restart (always, even if something above failed)
+          try:
+              req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
+              time.sleep(10)
+              req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
+              print("::notice title=restart::issued")
+          except Exception as e:
+              print(f"::notice title=restart-error::{str(e)[:300]}")
           PYEOF
           python3 install.py
           cat > cap.py <<'PY'
