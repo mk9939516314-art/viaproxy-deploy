@@ -1,0 +1,22 @@
+name: step16-check-state
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          rp=$(curl "${a[@]}" --get --data-urlencode "file=/worlds/Bedrock level/world_resource_packs.json" "$api/files/contents" | tr -d '\n' | tr -d ' ')
+          bp=$(curl "${a[@]}" --get --data-urlencode "file=/worlds/Bedrock level/world_behavior_packs.json" "$api/files/contents" | tr -d '\n' | tr -d ' ')
+          st=$(curl "${a[@]}" "$api/resources" | python3 -c "import sys,json;d=json.load(sys.stdin)['attributes'];print(d['current_state'],d['resources']['uptime'])")
+          echo "::notice title=resource-json::$rp"
+          echo "::notice title=behavior-count::$(echo "$bp" | grep -o 'pack_id' | wc -l)"
+          echo "::notice title=state::$st"
