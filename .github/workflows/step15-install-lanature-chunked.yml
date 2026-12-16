@@ -1,0 +1,120 @@
+name: step15-install-lanature-chunked
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          pip install -q requests
+          cat > install.py <<'PYEOF'
+          import json, os, time, urllib.parse, urllib.request, requests, glob
+
+          base = os.environ['PANEL_URL'].rstrip('/')
+          key = os.environ['PANEL_KEY']
+          sid = os.environ['SERVER_ID']
+          api = f"{base}/api/client/servers/{sid}"
+          H = {'Authorization': f'Bearer {key}', 'Accept': 'application/json', 'User-Agent': 'curl/8'}
+
+          def notice(title, msg):
+              msg = str(msg).replace('\r', ' ').replace('\n', ' | ')[:800]
+              print(f"::notice title={title}::{msg}")
+
+          def req(path, method='GET', data=None, headers=None, query=None, timeout=90):
+              url = api + path
+              if query: url += '?' + urllib.parse.urlencode(query)
+              h = dict(H)
+              if headers: h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  resp = urllib.request.urlopen(r, timeout=timeout)
+                  return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+              except Exception as e:
+                  return 0, str(e).encode()
+
+          def write_file(path, content_bytes):
+              c, b = req('/files/write', 'POST', data=content_bytes, headers={'Content-Type': 'text/plain'}, query={'file': '/' + path})
+              notice('write', f"{path} -> {c}")
+              return c in (200, 204)
+
+          def upload_one(zip_local_path, target_dir):
+              c, b = req('/files/upload', query={'directory': '/' + target_dir})
+              if c != 200:
+                  notice('upload-url-fail', f"{target_dir} code={c} body={b[:200]}")
+                  return False, None
+              signed_url = json.loads(b)['attributes']['url']
+              fname = os.path.basename(zip_local_path)
+              with open(zip_local_path, 'rb') as f:
+                  resp = requests.post(signed_url, files={'files': (fname, f, 'application/zip')}, timeout=120)
+              if resp.status_code not in (200, 204):
+                  notice('upload-fail', f"{fname} -> {resp.status_code}")
+                  return False, fname
+              return True, fname
+
+          def decompress_one(target_dir, fname, retries=3):
+              for i in range(retries):
+                  c, b = req('/files/decompress', 'POST', data=json.dumps({"root": "/" + target_dir, "file": fname}).encode(), headers={'Content-Type': 'application/json'}, timeout=120)
+                  if c in (200, 204):
+                      return True
+                  time.sleep(8)
+              notice('decompress-fail', f"{fname} -> {c} {b[:150]}")
+              return False
+
+          LEVEL = "Bedrock level"
+          TARGET = "resource_packs/LaNature"
+
+          chunks = sorted(glob.glob("assets/lanature_chunks/*.zip"))
+          notice('plan', f"{len(chunks)} chunks to upload into {TARGET}")
+
+          ok_count = 0
+          for zp in chunks:
+              uploaded, fname = upload_one(zp, TARGET)
+              if not uploaded:
+                  continue
+              success = decompress_one(TARGET, fname)
+              req('/files/delete', 'POST', data=json.dumps({"root": "/" + TARGET, "files": [fname]}).encode(), headers={'Content-Type': 'application/json'})
+              if success:
+                  ok_count += 1
+              notice('chunk', f"{os.path.basename(zp)} extracted={success}")
+
+          notice('lanature-summary', f"{ok_count}/{len(chunks)} chunks extracted")
+
+          try:
+              resource_packs = [
+                  {"pack_id": "c0ae4be7-db8d-450d-8846-ee50cbec58b7", "version": [4, 0, 2]},
+                  {"pack_id": "77b7f249-02b7-4f27-9e35-66f004d689c4", "version": [1, 0, 93]},
+                  {"pack_id": "3d3a8a85-2243-4be1-b16c-273a2478b16a", "version": [1, 0, 0]},
+              ]
+              write_file(f"worlds/{LEVEL}/world_resource_packs.json", json.dumps(resource_packs, indent=2).encode())
+
+              slugs = ["no-fire-spread","no-mob-griefing","weather-lock","no-phantom-insomnia","low-random-tick",
+                       "immediate-respawn","daylight-cycle-lock","falling-block-cleanup","potion-cloud-cleanup","xp-orb-safety-cap"]
+              behavior_packs = []
+              for slug in slugs:
+                  c, b = req('/files/contents', query={'file': f'/behavior_packs/{slug}/manifest.json'})
+                  if c == 200:
+                      m = json.loads(b)
+                      behavior_packs.append({"pack_id": m["header"]["uuid"], "version": m["header"]["version"]})
+              write_file(f"worlds/{LEVEL}/world_behavior_packs.json", json.dumps(behavior_packs, indent=2).encode())
+              notice('packs-restored', f"behavior={len(behavior_packs)} resource={len(resource_packs)}")
+          except Exception as e:
+              notice('fatal-error', str(e))
+
+          try:
+              req('/power', 'POST', data=json.dumps({"signal": "stop"}).encode(), headers={'Content-Type': 'application/json'})
+              time.sleep(10)
+              req('/power', 'POST', data=json.dumps({"signal": "start"}).encode(), headers={'Content-Type': 'application/json'})
+              notice('restart', 'issued')
+          except Exception as e:
+              notice('restart-error', str(e))
+          PYEOF
+                    python3 install.py
