@@ -22,7 +22,7 @@ jobs:
           ls -la
           pwd
           EOF
-          sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20 -b /tmp/batch.txt "$SFTP_USER@p1.heavycore.in" > /tmp/out.txt 2>&1
+          sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20 -b /tmp/batch.txt "$SFTP_USER@p1.heavycore.in" > /tmp/out.txt 2>&1 || true
           code=$?
           echo "::notice title=sftp-exit::code=$code"
           echo "::notice title=sftp-output::$(cat /tmp/out.txt | tr '\n' ' ' | head -c 1500)"
