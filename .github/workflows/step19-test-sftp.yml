@@ -1,0 +1,28 @@
+name: step19-test-sftp
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+    steps:
+      - shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          SHORT_ID="${SERVER_ID:0:8}"
+          SFTP_USER="redshotog.$SHORT_ID"
+          echo "login=$SFTP_USER" > /tmp/login_user.txt
+          echo "host p1.heavycore.in" >> /tmp/login_user.txt
+          cat > /tmp/batch.txt <<'EOF'
+          ls -la
+          pwd
+          EOF
+          sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20 -b /tmp/batch.txt "$SFTP_USER@p1.heavycore.in" > /tmp/out.txt 2>&1
+          code=$?
+          echo "::notice title=sftp-exit::code=$code"
+          echo "::notice title=sftp-output::$(cat /tmp/out.txt | tr '\n' ' ' | head -c 1500)"
