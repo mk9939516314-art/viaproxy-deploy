@@ -1,0 +1,44 @@
+name: step18-add-ssh-key
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      PUBKEY: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKFyrNwjstRSvc6z3jAsqzT/hob1S7MzZQ7YkAD57wED claude-viaproxy-deploy"
+    steps:
+      - shell: bash
+        run: |
+          base="${PANEL_URL%/}"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+
+          echo "== account info =="
+          for i in 1 2 3 4 5; do
+            acct=$(curl "${a[@]}" "$base/api/client/account")
+            echo "$acct" | grep -q '"username"' && break
+            sleep 15
+          done
+          echo "::notice title=account::$(echo "$acct" | python3 -c "import sys,json;d=json.load(sys.stdin)['attributes'];print(d['username'],d['email'])")"
+
+          echo "== server identifier =="
+          for i in 1 2 3 4 5; do
+            srv=$(curl "${a[@]}" "$base/api/client/servers/$SERVER_ID")
+            echo "$srv" | grep -q '"identifier"' && break
+            sleep 15
+          done
+          echo "::notice title=identifier::$(echo "$srv" | python3 -c "import sys,json;print(json.load(sys.stdin)['attributes']['identifier'])")"
+
+          echo "== add ssh key =="
+          j=(-H "Content-Type: application/json")
+          body=$(python3 -c "import json,os;print(json.dumps({'name':'claude-gh-actions','public_key':os.environ['PUBKEY']}))")
+          for i in 1 2 3 4 5; do
+            resp=$(curl "${a[@]}" "${j[@]}" -w '\n%{http_code}' -X POST -d "$body" "$base/api/client/account/ssh-keys")
+            code=$(echo "$resp" | tail -1)
+            [ "$code" != "000" ] && [ -n "$code" ] && break
+            sleep 15
+          done
+          echo "::notice title=sshkey-add::$code $(echo "$resp" | head -c 500 | tr '\n' ' ')"
