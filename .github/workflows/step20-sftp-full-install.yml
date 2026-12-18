@@ -1,0 +1,75 @@
+name: step20-sftp-full-install
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          SHORT_ID="${SERVER_ID:0:8}"
+          SFTP_USER="redshotog.$SHORT_ID"
+          SFTP="sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20 -b"
+
+          echo "== cleanup stray zips at root =="
+          cat > /tmp/cleanup.txt <<'EOF'
+          rm Boron.zip
+          rm LaNature.zip
+          rm ln_00.zip
+          rm ln_01.zip
+          rm ln_02.zip
+          rm ln_03.zip
+          rm ln_04.zip
+          rm ln_05.zip
+          rm ln_06.zip
+          rm ln_07.zip
+          rm ln_08.zip
+          EOF
+          $SFTP /tmp/cleanup.txt "$SFTP_USER@p1.heavycore.in" > /tmp/c.log 2>&1 || true
+          echo "::notice title=cleanup::$(base64 -w0 /tmp/c.log | head -c 1500)"
+
+          echo "== create LaNature dir and upload+unpack each chunk locally via sftp put, then unzip remotely is not possible (no shell), so unzip HERE and put files =="
+          rm -rf /tmp/ln_extract && mkdir -p /tmp/ln_extract
+          for z in assets/lanature_chunks/*.zip; do
+            unzip -o -q "$z" -d /tmp/ln_extract
+          done
+          find /tmp/ln_extract -type f | wc -l
+
+          echo "== build sftp batch to mkdir + put every file (LaNature) =="
+          python3 - <<'PY'
+          import os
+          root = "/tmp/ln_extract"
+          lines = []
+          dirs_made = set()
+          for dirpath, dirnames, filenames in os.walk(root):
+              rel = os.path.relpath(dirpath, root)
+              remote_dir = "resource_packs/LaNature" if rel == "." else f"resource_packs/LaNature/{rel}"
+              parts = remote_dir.split("/")
+              cur = ""
+              for p in parts:
+                  cur = p if not cur else cur + "/" + p
+                  if cur not in dirs_made:
+                      lines.append(f"-mkdir {cur}")
+                      dirs_made.add(cur)
+              for fn in filenames:
+                  local = os.path.join(dirpath, fn)
+                  lines.append(f'put "{local}" "{remote_dir}/{fn}"')
+          with open("/tmp/ln_batch.txt", "w") as f:
+              f.write("\n".join(lines) + "\n")
+          print("batch lines:", len(lines))
+          PY
+          wc -l /tmp/ln_batch.txt
+
+          $SFTP /tmp/ln_batch.txt "$SFTP_USER@p1.heavycore.in" > /tmp/ln_upload.log 2>&1 || true
+          tail -c 2000 /tmp/ln_upload.log > /tmp/ln_tail.log
+          echo "::notice title=lanature-upload-tail::$(base64 -w0 /tmp/ln_tail.log)"
+          grep -c "^Uploading" /tmp/ln_upload.log > /tmp/cnt.txt || echo 0 > /tmp/cnt.txt
+          echo "::notice title=uploaded-count::$(cat /tmp/cnt.txt)"
