@@ -1,0 +1,21 @@
+name: step17-check-java
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
+          a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A curl/8)
+          j=$(curl "${a[@]}" --get "$api/startup")
+          echo "::notice title=startup::$(echo "$j" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['meta']['startup_command'],'|IMG:',d['meta']['docker_images'])" | tr '\n' ' ')"
+          # drop a tiny test script and see if 'which java' resolves to anything, via a harmless shell wrapper trick:
+          # write a file that is NOT executed, we just check egg's docker image family name for hints
+          echo "::notice title=raw::$(echo "$j" | head -c 1600 | tr '\n' ' ')"
