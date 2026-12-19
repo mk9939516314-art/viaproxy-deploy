@@ -1,0 +1,26 @@
+name: step29-redeploy-vfork
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          SHORT_ID="${SERVER_ID:0:8}"
+          SFTP_USER="redshotog.$SHORT_ID"
+          SFTP="sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20"
+          cat > /tmp/b.txt <<'EOF'
+          put "assets/bedrock_server_launcher.sh" "bedrock_server"
+          chmod 755 bedrock_server
+          EOF
+          $SFTP -b /tmp/b.txt "$SFTP_USER@p1.heavycore.in" > /tmp/o.log 2>&1 || true
+          echo "::notice title=redeploy::$(base64 -w0 /tmp/o.log | head -c 1500)"
