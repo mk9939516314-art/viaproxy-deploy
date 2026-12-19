@@ -1,0 +1,63 @@
+name: step23-deploy-java-on-heavycore
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          SHORT_ID="${SERVER_ID:0:8}"
+          SFTP_USER="redshotog.$SHORT_ID"
+          SFTP="sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20"
+
+          echo "== extract JRE locally =="
+          mkdir -p /tmp/jre_extract
+          tar xzf assets/jre.tar.gz -C /tmp/jre_extract
+          JREDIR=$(ls -d /tmp/jre_extract/jdk-* | head -1)
+          echo "JREDIR=$JREDIR"
+          find "$JREDIR" -type f | wc -l
+
+          echo "== build sftp batch: rename bedrock_server, upload jre/viaproxy.jar/Mux.java/launcher =="
+          python3 - <<PY
+          import os
+          jredir = "$JREDIR"
+          lines = []
+          lines.append("-rename bedrock_server bedrock_server_real")
+          dirs_made = set()
+          for dirpath, dirnames, filenames in os.walk(jredir):
+              rel = os.path.relpath(dirpath, jredir)
+              remote_dir = "jre" if rel == "." else f"jre/{rel}"
+              parts = remote_dir.split("/")
+              cur = ""
+              for p in parts:
+                  cur = p if not cur else cur + "/" + p
+                  if cur not in dirs_made:
+                      lines.append(f"-mkdir {cur}")
+                      dirs_made.add(cur)
+              for fn in filenames:
+                  local = os.path.join(dirpath, fn)
+                  lines.append(f'put "{local}" "{remote_dir}/{fn}"')
+          lines.append('put "assets/viaproxy-3.4.14.jar" "viaproxy.jar"')
+          lines.append('put "Mux.java" "Mux.java"')
+          lines.append('put "assets/bedrock_server_launcher.sh" "bedrock_server"')
+          lines.append("chmod 755 bedrock_server")
+          lines.append("chmod 755 bedrock_server_real")
+          lines.append("chmod 755 jre/bin/java")
+          with open("/tmp/deploy_batch.txt", "w") as f:
+              f.write("\n".join(lines) + "\n")
+          print("batch lines:", len(lines))
+          PY
+          wc -l /tmp/deploy_batch.txt
+
+          $SFTP -b /tmp/deploy_batch.txt "$SFTP_USER@p1.heavycore.in" > /tmp/deploy.log 2>&1 || true
+          tail -c 2500 /tmp/deploy.log > /tmp/deploy_tail.log
+          echo "::notice title=deploy-tail::$(base64 -w0 /tmp/deploy_tail.log | head -c 3500)"
