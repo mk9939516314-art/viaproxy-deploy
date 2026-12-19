@@ -1,0 +1,28 @@
+name: step21-verify-lanature
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+    steps:
+      - shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          SHORT_ID="${SERVER_ID:0:8}"
+          SFTP_USER="redshotog.$SHORT_ID"
+          SFTP="sftp -i ~/.ssh/panel_key -P 2022 -o StrictHostKeyChecking=no -o ConnectTimeout=20"
+          cat > /tmp/b.txt <<'EOF'
+          cd resource_packs/LaNature
+          ls -la
+          EOF
+          $SFTP -b /tmp/b.txt "$SFTP_USER@p1.heavycore.in" > /tmp/o.txt 2>&1 || true
+          count=$(grep -c '^-rw' /tmp/o.txt || echo 0)
+          echo "::notice title=file-count-in-root::$count"
+          base64 -w0 /tmp/o.txt > /tmp/o.b64
+          echo "::notice title=raw::$(head -c 2000 /tmp/o.b64)"
