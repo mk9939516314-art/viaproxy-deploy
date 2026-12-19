@@ -1,0 +1,51 @@
+name: step26-read-crash-log
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    env:
+      PANEL_URL: ${{ secrets.PANEL_URL }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+    steps:
+      - shell: bash
+        run: |
+          pip install -q websockets
+          cat > cap.py <<'PY'
+          import asyncio, json, os, re, time, urllib.request, websockets
+          base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
+          d = None
+          for attempt in range(10):
+              try:
+                  r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'})
+                  body = urllib.request.urlopen(r, timeout=30).read()
+                  d = json.loads(body)['data']
+                  break
+              except Exception as e:
+                  print(f"::notice title=ws-retry-{attempt}::{str(e)[:200]}")
+                  time.sleep(20)
+          if d is None:
+              print("::notice title=ws-failed::no token after many retries")
+              raise SystemExit(0)
+          async def main():
+              out = []
+              async with websockets.connect(d['socket'], origin=base) as ws:
+                  await ws.send(json.dumps({'event': 'auth', 'args': [d['token']]}))
+                  await asyncio.sleep(2)
+                  await ws.send(json.dumps({'event': 'send logs', 'args': [None]}))
+                  end = time.time() + 30
+                  while time.time() < end:
+                      try: m = json.loads(await asyncio.wait_for(ws.recv(), 5))
+                      except asyncio.TimeoutError: continue
+                      except Exception: break
+                      if m['event'] in ('console output', 'daemon message', 'daemon error', 'status'):
+                          out.append(re.sub(r'\x1b\[[0-9;]*m', '', ' '.join(m.get('args', [])))[:300])
+              print('::notice title=backlog::' + '%0A'.join(out).replace('\r', '')[:3900])
+          try:
+              asyncio.run(main())
+          except Exception as e:
+              print('::notice title=cap-error::' + str(e)[:800])
+          PY
+          python3 cap.py || true
