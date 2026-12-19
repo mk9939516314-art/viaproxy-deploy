@@ -24,7 +24,7 @@ public class Mux {
         List<String> viaArgs = new ArrayList<>(List.of("java", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "127.0.0.1:" + VIA,
                 "--backend-address", "127.0.0.1:" + SIGNAL,
-                "--backend-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.60"),
+                "--backend-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
                 "--auth-method", System.getenv().getOrDefault("AUTH_METHOD", "account")));
         if (viaArgs.contains("account")) viaArgs.addAll(List.of("--minecraft-account-index", "0"));
         viaArgs.addAll(List.of("--frontend-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
