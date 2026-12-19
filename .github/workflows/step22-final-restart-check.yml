@@ -16,14 +16,33 @@ jobs:
           api="${PANEL_URL%/}/api/client/servers/$SERVER_ID"
           a=(-sS -H "Authorization: Bearer $PANEL_KEY" -H "Accept: application/json" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
           j=(-H "Content-Type: application/json")
-          curl "${a[@]}" "${j[@]}" -o /dev/null -X POST -d '{"signal":"stop"}' "$api/power"
+          for i in 1 2 3 4 5; do
+            c=$(curl "${a[@]}" "${j[@]}" -o /dev/null -w '%{http_code}' -X POST -d '{"signal":"stop"}' "$api/power")
+            [ "$c" = "204" ] && break
+            sleep 15
+          done
           sleep 10
-          curl "${a[@]}" "${j[@]}" -o /dev/null -X POST -d '{"signal":"start"}' "$api/power"
+          for i in 1 2 3 4 5; do
+            c=$(curl "${a[@]}" "${j[@]}" -o /dev/null -w '%{http_code}' -X POST -d '{"signal":"start"}' "$api/power")
+            [ "$c" = "204" ] && break
+            sleep 15
+          done
           cat > cap.py <<'PY'
           import asyncio, json, os, re, time, urllib.request, websockets
           base = os.environ['PANEL_URL'].rstrip('/'); api = base + '/api/client/servers/' + os.environ['SERVER_ID']
-          r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0'})
-          d = json.loads(urllib.request.urlopen(r).read())['data']
+          d = None
+          for attempt in range(6):
+              try:
+                  r = urllib.request.Request(api + '/websocket', headers={'Authorization': 'Bearer ' + os.environ['PANEL_KEY'], 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0'})
+                  body = urllib.request.urlopen(r, timeout=30).read()
+                  d = json.loads(body)['data']
+                  break
+              except Exception as e:
+                  print(f"::notice title=ws-token-retry-{attempt}::{str(e)[:300]}")
+                  time.sleep(15)
+          if d is None:
+              print("::notice title=ws-token-failed::could not get websocket token after retries")
+              raise SystemExit(0)
           async def main():
               out = []
               async with websockets.connect(d['socket'], origin=base) as ws:
