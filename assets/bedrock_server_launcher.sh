@@ -7,4 +7,4 @@ export SERVER_PORT="25518"
 export VIA_VERSION="Bedrock 1.26.51"
 export AUTH_METHOD="NONE"
 export FRONTEND_ONLINE="false"
-exec ./jre/bin/java Mux.java
+exec ./jre/bin/java Mux
