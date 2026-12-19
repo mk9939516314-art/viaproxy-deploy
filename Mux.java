@@ -22,12 +22,12 @@ public class Mux {
         pump(bedrock, "");
         new File("viaproxy").mkdirs();
         List<String> viaArgs = new ArrayList<>(List.of("java", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
-                "--bind-address", "127.0.0.1:" + VIA,
-                "--backend-address", "127.0.0.1:" + SIGNAL,
-                "--backend-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
-                "--auth-method", System.getenv().getOrDefault("AUTH_METHOD", "account")));
-        if (viaArgs.contains("account")) viaArgs.addAll(List.of("--minecraft-account-index", "0"));
-        viaArgs.addAll(List.of("--frontend-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
+                "--bind-address", "0.0.0.0:" + VIA,
+                "--target-address", "127.0.0.1:" + SIGNAL,
+                "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
+                "--auth-method", System.getenv().getOrDefault("AUTH_METHOD", "ACCOUNT")));
+        if (viaArgs.contains("ACCOUNT")) viaArgs.addAll(List.of("--minecraft-account-index", "0"));
+        viaArgs.addAll(List.of("--proxy-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
         Process via = new ProcessBuilder(viaArgs)
                 .directory(new File("viaproxy")).redirectErrorStream(true).start();
         pump(via, "[via] ");
