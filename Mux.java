@@ -7,6 +7,8 @@ import java.util.*;
 public class Mux {
     static final int SIGNAL = 19140, VIA = 19141;
     static final Path ALLOW = Path.of("java-allowlist.txt");
+    // The panel container has no "java" on PATH; reuse the JRE that runs Mux itself.
+    static final String JAVA = Path.of(System.getProperty("java.home"), "bin", "java").toString();
 
     public static void main(String[] args) throws Exception {
         int port = Integer.parseInt(System.getenv().getOrDefault("SERVER_PORT", "25518"));
@@ -16,12 +18,13 @@ public class Mux {
         // BEDROCK_CMD set (self-host): run the native server. Unset (panel): old Launcher jar.
         String cmd = System.getenv("BEDROCK_CMD");
         Process bedrock = (cmd == null
-                ? new ProcessBuilder("java", "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
+                ? new ProcessBuilder(JAVA, "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
                 : new ProcessBuilder("sh", "-c", "exec " + cmd))
                 .redirectErrorStream(true).start();
         pump(bedrock, "");
         new File("viaproxy").mkdirs();
-        List<String> viaArgs = new ArrayList<>(List.of("java", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
+        if (!Files.exists(Path.of("viaproxy.jar"))) System.out.println("[mux] WARNING: viaproxy.jar missing in " + Path.of("").toAbsolutePath());
+        List<String> viaArgs = new ArrayList<>(List.of(JAVA, "-Djdk.lang.Process.launchMechanism=VFORK", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "0.0.0.0:" + VIA,
                 "--target-address", "127.0.0.1:" + SIGNAL,
                 "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
