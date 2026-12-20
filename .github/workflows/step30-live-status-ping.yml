@@ -36,9 +36,8 @@ jobs:
           s.settimeout(8)
           try:
               data = s.recv(8192)
-              print("GOT", len(data), "BYTES BACK")
-              print(data[:400])
+              print(f"::notice title=ping-result::GOT {len(data)} bytes: {data[:400]}")
           except Exception as e:
-              print("recv error:", e)
+              print(f"::notice title=ping-error::{str(e)[:300]}")
           s.close()
           PY
