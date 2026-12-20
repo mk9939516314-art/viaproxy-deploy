@@ -7,6 +7,8 @@ import java.util.*;
 public class Mux {
     static final int SIGNAL = 19140, VIA = 19141;
     static final Path ALLOW = Path.of("java-allowlist.txt");
+    // The panel container has no "java" on PATH; reuse the JRE that runs Mux itself.
+    static final String JAVA = Path.of(System.getProperty("java.home"), "bin", "java").toString();
 
     public static void main(String[] args) throws Exception {
         int port = Integer.parseInt(System.getenv().getOrDefault("SERVER_PORT", "25518"));
@@ -15,20 +17,14 @@ public class Mux {
         ServerSocket server = new ServerSocket(port);
         // BEDROCK_CMD set (self-host): run the native server. Unset (panel): old Launcher jar.
         String cmd = System.getenv("BEDROCK_CMD");
-        // JAVA_BIN: path to the java binary to use for everything Mux itself launches (ViaProxy,
-        // and the panel-mode Launcher fallback). Defaults to "java" (plain PATH lookup, fine on a
-        // normal self-hosted VPS/PC). Containers with no "java" on PATH (like this one) must set
-        // JAVA_BIN to an explicit path, e.g. "../jre/bin/java" relative to Mux's own working dir
-        // (one level up, since ViaProxy itself runs from a "viaproxy" subdirectory).
-        String javaBin = System.getenv().getOrDefault("JAVA_BIN", "java");
         Process bedrock = (cmd == null
-                ? new ProcessBuilder(javaBin, "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
+                ? new ProcessBuilder(JAVA, "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
                 : new ProcessBuilder("sh", "-c", "exec " + cmd))
                 .redirectErrorStream(true).start();
         pump(bedrock, "");
         new File("viaproxy").mkdirs();
-        String viaJavaBin = javaBin.startsWith("java") ? javaBin : "../" + javaBin;
-        List<String> viaArgs = new ArrayList<>(List.of(viaJavaBin, "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
+        if (!Files.exists(Path.of("viaproxy.jar"))) System.out.println("[mux] WARNING: viaproxy.jar missing in " + Path.of("").toAbsolutePath());
+        List<String> viaArgs = new ArrayList<>(List.of(JAVA, "-Djdk.lang.Process.launchMechanism=VFORK", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "0.0.0.0:" + VIA,
                 "--target-address", "127.0.0.1:" + SIGNAL,
                 "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
