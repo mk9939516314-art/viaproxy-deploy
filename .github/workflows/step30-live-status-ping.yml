@@ -1,0 +1,44 @@
+name: step30-live-status-ping
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        run: |
+          python3 - <<'PY'
+          import socket, struct, time
+
+          def varint(n):
+              out = b""
+              while True:
+                  b = n & 0x7F
+                  n >>= 7
+                  if n:
+                      out += bytes([b | 0x80])
+                  else:
+                      out += bytes([b])
+                      return out
+
+          def packet(pid_and_data):
+              return varint(len(pid_and_data)) + pid_and_data
+
+          host = "p1.heavycore.in"
+          port = 25518
+          s = socket.create_connection((host, port), timeout=10)
+          host_bytes = host.encode()
+          hs = b"\x00" + varint(777) + varint(len(host_bytes)) + host_bytes + struct.pack(">H", port) + varint(1)
+          s.sendall(packet(hs))
+          s.sendall(packet(b"\x00"))
+          time.sleep(3)
+          s.settimeout(8)
+          try:
+              data = s.recv(8192)
+              print("GOT", len(data), "BYTES BACK")
+              print(data[:400])
+          except Exception as e:
+              print("recv error:", e)
+          s.close()
+          PY
