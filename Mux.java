@@ -15,13 +15,20 @@ public class Mux {
         ServerSocket server = new ServerSocket(port);
         // BEDROCK_CMD set (self-host): run the native server. Unset (panel): old Launcher jar.
         String cmd = System.getenv("BEDROCK_CMD");
+        // JAVA_BIN: path to the java binary to use for everything Mux itself launches (ViaProxy,
+        // and the panel-mode Launcher fallback). Defaults to "java" (plain PATH lookup, fine on a
+        // normal self-hosted VPS/PC). Containers with no "java" on PATH (like this one) must set
+        // JAVA_BIN to an explicit path, e.g. "../jre/bin/java" relative to Mux's own working dir
+        // (one level up, since ViaProxy itself runs from a "viaproxy" subdirectory).
+        String javaBin = System.getenv().getOrDefault("JAVA_BIN", "java");
         Process bedrock = (cmd == null
-                ? new ProcessBuilder("java", "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
+                ? new ProcessBuilder(javaBin, "-Xmx256M", "-cp", "bedrock.jar", "Launcher")
                 : new ProcessBuilder("sh", "-c", "exec " + cmd))
                 .redirectErrorStream(true).start();
         pump(bedrock, "");
         new File("viaproxy").mkdirs();
-        List<String> viaArgs = new ArrayList<>(List.of("java", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
+        String viaJavaBin = javaBin.startsWith("java") ? javaBin : "../" + javaBin;
+        List<String> viaArgs = new ArrayList<>(List.of(viaJavaBin, "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "0.0.0.0:" + VIA,
                 "--target-address", "127.0.0.1:" + SIGNAL,
                 "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
