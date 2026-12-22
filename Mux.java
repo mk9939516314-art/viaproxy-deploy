@@ -26,10 +26,8 @@ public class Mux {
         if (!Files.exists(Path.of("viaproxy.jar"))) System.out.println("[mux] WARNING: viaproxy.jar missing in " + Path.of("").toAbsolutePath());
         List<String> viaArgs = new ArrayList<>(List.of(JAVA, "-Djdk.lang.Process.launchMechanism=VFORK", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "0.0.0.0:" + VIA,
-                // bedrock_server logs binding on "[::]:PORT" (IPv6 wildcard); in this container
-                // 127.0.0.1 (IPv4) times out reaching it, so use the IPv6 loopback instead.
-                "--target-address", "[::1]:" + SIGNAL,
-                "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.51"),
+                "--target-address", "127.0.0.1:" + SIGNAL,
+                "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.70"),
                 "--auth-method", System.getenv().getOrDefault("AUTH_METHOD", "ACCOUNT")));
         if (viaArgs.contains("ACCOUNT")) viaArgs.addAll(List.of("--minecraft-account-index", "0"));
         viaArgs.addAll(List.of("--proxy-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
