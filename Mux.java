@@ -117,6 +117,7 @@ public class Mux {
     }
 
     static void route(Socket client) {
+        String tag = "[mux-debug " + client.getRemoteSocketAddress() + "]";
         try (client) {
             client.setSoTimeout(15000);
             InputStream in = client.getInputStream();
@@ -124,14 +125,18 @@ public class Mux {
             // Java handshake: length, then packet id 0. Anything else is Bedrock HTTP signaling.
             int first = read(in, seen), second = read(in, seen);
             boolean java = first < 128 ? second == 0 : read(in, seen) == 0;
+            System.out.println(tag + " first=" + first + " second=" + second + " java=" + java);
             if (java) {
                 if (first >= 128) throw new IOException("oversized handshake");
-                varInt(in, seen);                       // protocol
-                bytes(in, seen, varInt(in, seen));      // host
+                int protocol = varInt(in, seen);                       // protocol
+                byte[] hostb = bytes(in, seen, varInt(in, seen));      // host
                 bytes(in, seen, 2);                     // port
-                if (varInt(in, seen) != 1) {            // login or transfer
-                    varInt(in, seen); varInt(in, seen); // length, id
+                int nextState = varInt(in, seen);
+                System.out.println(tag + " protocol=" + protocol + " host=" + new String(hostb, StandardCharsets.UTF_8) + " nextState=" + nextState + " handshakeBytes=" + seen.size());
+                if (nextState != 1) {            // login or transfer
+                    int plen = varInt(in, seen), pid = varInt(in, seen);
                     String name = new String(bytes(in, seen, varInt(in, seen)), StandardCharsets.UTF_8);
+                    System.out.println(tag + " login packet len=" + plen + " id=" + pid + " name=" + name + " totalSeen=" + seen.size());
                     if (Files.readAllLines(ALLOW).stream().noneMatch(name::equalsIgnoreCase)) {
                         System.out.println("[mux] Blocked Java player " + name + ". To allow: java allow " + name);
                         return;
@@ -139,12 +144,18 @@ public class Mux {
                 }
             }
             client.setSoTimeout(0);
+            System.out.println(tag + " connecting to backend port " + (java ? VIA : SIGNAL) + " and forwarding " + seen.size() + " buffered bytes");
             try (Socket backend = new Socket("127.0.0.1", java ? VIA : SIGNAL)) {
                 backend.getOutputStream().write(seen.toByteArray());
+                backend.getOutputStream().flush();
+                System.out.println(tag + " buffered bytes forwarded, starting bidirectional copy");
                 daemon(() -> copy(backend, client));
                 copy(client, backend);
             }
-        } catch (IOException ignored) { }
+            System.out.println(tag + " connection ended normally");
+        } catch (IOException e) {
+            System.out.println(tag + " EXCEPTION: " + e);
+        }
     }
 
     static void copy(Socket from, Socket to) {
