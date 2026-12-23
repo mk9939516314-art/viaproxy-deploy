@@ -32,11 +32,10 @@ jobs:
           hs = b"\x00" + varint(777) + varint(len(host_bytes)) + host_bytes + struct.pack(">H", port) + varint(1)
           s.sendall(packet(hs))
           s.sendall(packet(b"\x00"))
-          time.sleep(3)
-          s.settimeout(8)
+          s.settimeout(25)
           try:
               data = s.recv(8192)
-              print(f"::notice title=ping-result::GOT {len(data)} bytes: {data[:400]}")
+              print(f"::notice title=ping-result::GOT {len(data)} bytes: {data[:500]}")
           except Exception as e:
               print(f"::notice title=ping-error::{str(e)[:300]}")
           s.close()
