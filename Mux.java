@@ -24,13 +24,19 @@ public class Mux {
         pump(bedrock, "");
         new File("viaproxy").mkdirs();
         if (!Files.exists(Path.of("viaproxy.jar"))) System.out.println("[mux] WARNING: viaproxy.jar missing in " + Path.of("").toAbsolutePath());
+        // NOTE: ViaProxy's CLI flag names have changed across releases (3.4.x used
+        // --target-address/--target-version/--proxy-online-mode; 3.5.x reverted to
+        // --backend-address/--backend-version/--frontend-online-mode). ViaProxy's CLI parser
+        // silently IGNORES unrecognized flags and falls back to defaults instead of erroring,
+        // so a flag-name mismatch here fails silently (wrong backend address/version) rather
+        // than crashing - always verify flag names against `--help` for the pinned jar version.
         List<String> viaArgs = new ArrayList<>(List.of(JAVA, "-Djdk.lang.Process.launchMechanism=VFORK", "-Xmx512M", "-jar", "../viaproxy.jar", "cli",
                 "--bind-address", "0.0.0.0:" + VIA,
-                "--target-address", "127.0.0.1:" + SIGNAL,
-                "--target-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.70"),
+                "--backend-address", "127.0.0.1:" + SIGNAL,
+                "--backend-version", System.getenv().getOrDefault("VIA_VERSION", "Bedrock 1.26.70"),
                 "--auth-method", System.getenv().getOrDefault("AUTH_METHOD", "ACCOUNT")));
         if (viaArgs.contains("ACCOUNT")) viaArgs.addAll(List.of("--minecraft-account-index", "0"));
-        viaArgs.addAll(List.of("--proxy-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
+        viaArgs.addAll(List.of("--frontend-online-mode", System.getenv().getOrDefault("FRONTEND_ONLINE", "true")));
         Process via = new ProcessBuilder(viaArgs)
                 .directory(new File("viaproxy")).redirectErrorStream(true).start();
         pump(via, "[via] ");
