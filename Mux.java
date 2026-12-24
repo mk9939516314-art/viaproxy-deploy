@@ -123,10 +123,24 @@ public class Mux {
             InputStream in = client.getInputStream();
             ByteArrayOutputStream seen = new ByteArrayOutputStream();
             // Java handshake: length, then packet id 0. Anything else is Bedrock HTTP signaling.
-            int first = read(in, seen), second = read(in, seen);
-            boolean java = first < 128 ? second == 0 : read(in, seen) == 0;
-            System.out.println(tag + " first=" + first + " second=" + second + " java=" + java);
-            if (java) {
+            // EXCEPTION: 0xFE is the legacy (pre-Netty) Java "server list ping" magic byte — some
+            // Java clients still send this (e.g. as part of refreshing a saved server entry)
+            // before/alongside the modern handshake. It is still Java traffic (ViaProxy's
+            // ViaLegacy module understands it), just not length-prefixed the normal way, so it
+            // must route to VIA, not SIGNAL (which has no TCP listener at all — only RakNet/UDP —
+            // and would hang forever, which is why the server list got stuck on "Pinging...").
+            int first = read(in, seen);
+            boolean java, legacyPing = first == 0xFE;
+            int second = -1;
+            if (legacyPing) {
+                java = true;
+                System.out.println(tag + " first=0xFE legacyPing java=true (routing raw, no further parsing)");
+            } else {
+                second = read(in, seen);
+                java = first < 128 ? second == 0 : read(in, seen) == 0;
+                System.out.println(tag + " first=" + first + " second=" + second + " java=" + java);
+            }
+            if (java && !legacyPing) {
                 if (first >= 128) throw new IOException("oversized handshake");
                 int protocol = varInt(in, seen);                       // protocol
                 byte[] hostb = bytes(in, seen, varInt(in, seen));      // host
