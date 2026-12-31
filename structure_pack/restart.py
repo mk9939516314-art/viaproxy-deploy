@@ -1,5 +1,15 @@
 import asyncio, json, os, re, time, websockets
-exec(open(os.path.join(os.path.dirname(__file__),'install.py')).read().split("c,props=read(")[0])
+import urllib.request, urllib.error
+base=os.environ['PANEL_URL'].rstrip('/')
+api=f"{base}/api/client/servers/{os.environ['SERVER_ID']}"
+def req(path,data=None,method=None,ctype='application/json'):
+    h={'Authorization':'Bearer '+os.environ['PANEL_KEY'],'Accept':'application/json','User-Agent':'curl/8','Content-Type':ctype}
+    for attempt in range(6):
+        try:
+            r=urllib.request.urlopen(urllib.request.Request(api+path,data=data,headers=h,method=method),timeout=60); return r.status,r.read()
+        except urllib.error.HTTPError as e:
+            if attempt==5: raise
+            time.sleep(20)
 J='application/json'
 def post(p,d): return req(p,data=json.dumps(d).encode(),method='POST',ctype=J)[0]
 def state(): return json.loads(req('/resources')[1])['attributes']['current_state']

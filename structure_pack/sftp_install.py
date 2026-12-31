@@ -1,0 +1,39 @@
+import filecmp, json, os, subprocess, sys, tempfile
+here=os.path.dirname(os.path.abspath(__file__)); tmp=tempfile.mkdtemp()
+user='redshotog.'+os.environ['SERVER_ID'][:8]
+key=os.path.expanduser('~/.ssh/panel_key')
+def note(t,m,k='notice'): print(f"::{k} title={t}::"+str(m).replace('\n','%0A')[:3000])
+def sftp(lines):
+    p=subprocess.run(['sftp','-i',key,'-P','2022','-o','StrictHostKeyChecking=no','-o','ConnectTimeout=20','-b','-',user+'@p1.heavycore.in'],
+        input='\n'.join(lines)+'\n',capture_output=True,text=True,timeout=900)
+    if p.returncode: note('sftp',p.stderr[-800:],'error'); sys.exit(1)
+    return p.stdout
+def q(s): return '"'+s+'"'
+sftp([f'get server.properties {tmp}/props'])
+props=open(tmp+'/props').read()
+level=next(l.split('=',1)[1].strip() for l in props.splitlines() if l.startswith('level-name='))
+w=f'worlds/{level}'
+names=[os.path.basename(x.strip().rstrip('/')) for x in sftp([f'ls -1 {q(w)}']).splitlines() if not x.startswith('sftp>')]
+packs=[]
+if 'world_behavior_packs.json' in names:
+    sftp([f'get {q(w+"/world_behavior_packs.json")} {tmp}/wbp'])
+    packs=json.load(open(tmp+'/wbp'))
+    sftp([f'put {tmp}/wbp {q(w+"/world_behavior_packs.json.bak")}'])
+R='behavior_packs/SMP_Structures'
+files=['manifest.json']+['structures/smp/'+n for n in sorted(os.listdir(here+'/structures/smp'))]
+sftp([f'-mkdir {d}' for d in ['behavior_packs',R,R+'/structures',R+'/structures/smp']]+[f'put {here}/{f} {R}/{f}' for f in files])
+for i,f in enumerate(files):
+    sftp([f'get {R}/{f} {tmp}/v{i}'])
+    if not filecmp.cmp(f'{here}/{f}',f'{tmp}/v{i}',shallow=False): note('verify',f+' mismatch','error'); sys.exit(1)
+h=json.load(open(here+'/manifest.json'))['header']
+packs=[p for p in packs if p['pack_id']!=h['uuid']]+[{'pack_id':h['uuid'],'version':h['version']}]
+json.dump(packs,open(tmp+'/new','w'),indent=2)
+sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
+cheat=[l.strip() for l in props.splitlines() if l.startswith('allow-cheats=')]
+note('cheats-before',cheat)
+if cheat!=['allow-cheats=true']:
+    sftp([f'put {tmp}/props server.properties.bak-before-structures'])
+    lines=[l for l in props.splitlines() if not l.startswith('allow-cheats=')]+['allow-cheats=true']
+    open(tmp+'/props2','w').write('\n'.join(lines)+'\n')
+    sftp([f'put {tmp}/props2 server.properties'])
+note('installed',f'level={level} files={len(files)} verified, behavior packs={len(packs)}')

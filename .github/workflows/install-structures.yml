@@ -14,9 +14,18 @@ jobs:
       PANEL_URL: ${{ secrets.PANEL_URL }}
       PANEL_KEY: ${{ secrets.PANEL_KEY }}
       SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
       FORCE: ${{ github.event.inputs.force }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q websockets
-      - run: python3 structure_pack/install.py
-      - run: python3 structure_pack/restart.py
+      - name: upload via SFTP
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          python3 structure_pack/sftp_install.py
+      - name: restart via panel API
+        continue-on-error: true
+        run: |
+          pip install -q websockets
+          python3 structure_pack/restart.py || { echo "::warning title=restart::panel API blocked, restart from panel"; exit 1; }
