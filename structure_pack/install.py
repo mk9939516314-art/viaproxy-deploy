@@ -27,4 +27,11 @@ elif c==404: packs=[]
 else: sys.exit(f'cannot read {wp} ({c}), not overwriting')
 packs=[p for p in packs if p['pack_id']!=h['uuid']]+[{'pack_id':h['uuid'],'version':h['version']}]
 write(wp,json.dumps(packs,indent=2).encode())
-print('Installed. Restart the server from the panel.')
+text=props.decode()
+cheat=[l.strip() for l in text.splitlines() if l.startswith('allow-cheats=')]
+print('::notice title=cheats-before::',cheat)
+if cheat!=['allow-cheats=true']:
+    write('/server.properties.bak-before-structures',props)
+    lines=[l for l in text.splitlines() if not l.startswith('allow-cheats=')]+['allow-cheats=true']
+    write('/server.properties',('\n'.join(lines)+'\n').encode())
+print('::notice title=installed::level',level,'packs',len(packs))

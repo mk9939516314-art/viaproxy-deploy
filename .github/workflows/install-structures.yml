@@ -1,5 +1,10 @@
 name: install-structures
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "true = players online hon tab bhi restart"
+        default: "false"
 permissions:
   contents: read
 jobs:
@@ -9,6 +14,9 @@ jobs:
       PANEL_URL: ${{ secrets.PANEL_URL }}
       PANEL_KEY: ${{ secrets.PANEL_KEY }}
       SERVER_ID: ${{ secrets.SERVER_ID }}
+      FORCE: ${{ github.event.inputs.force }}
     steps:
       - uses: actions/checkout@v4
+      - run: pip install -q websockets
       - run: python3 structure_pack/install.py
+      - run: python3 structure_pack/restart.py
