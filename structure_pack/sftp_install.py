@@ -8,6 +8,9 @@ def sftp(lines):
         input='\n'.join(lines)+'\n',capture_output=True,text=True,timeout=900)
     if p.returncode: note('sftp',p.stderr[-800:],'error'); sys.exit(1)
     return p.stdout
+def hook(t,e,tb):
+    import traceback; note('crash',''.join(traceback.format_exception(t,e,tb))[-1500:],'error')
+sys.excepthook=hook
 def q(s): return '"'+s+'"'
 sftp([f'get server.properties {tmp}/props'])
 props=open(tmp+'/props').read()
