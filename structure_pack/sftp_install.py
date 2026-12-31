@@ -14,9 +14,11 @@ sys.excepthook=hook
 def q(s): return '"'+s+'"'
 sftp([f'get server.properties {tmp}/props'])
 props=open(tmp+'/props').read()
-if 'level-name' not in props:
-    note('debug',f"size={len(props)} head={props[:700]!r}\nROOT:\n"+sftp(['ls -l'])+sftp(['ls -l worlds']),'error'); sys.exit(1)
-level=next(l.split('=',1)[1].strip() for l in props.splitlines() if l.startswith('level-name='))
+level=next((l.split('=',1)[1].strip() for l in props.splitlines() if l.startswith('level-name=')),None)
+if not level:
+    found=[os.path.basename(x.strip().rstrip('/')) for x in sftp(['ls -1 worlds']).splitlines() if not x.startswith('sftp>') and x.strip()]
+    if len(found)!=1: note('level',f'world clear nahi: {found}','error'); sys.exit(1)
+    level=found[0]
 w=f'worlds/{level}'
 names=[os.path.basename(x.strip().rstrip('/')) for x in sftp([f'ls -1 {q(w)}']).splitlines() if not x.startswith('sftp>')]
 packs=[]
