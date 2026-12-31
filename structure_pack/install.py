@@ -7,13 +7,14 @@ def req(path, data=None, query=None, method=None, ctype='application/octet-strea
     try:
         r=urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=60); return r.status,r.read()
     except urllib.error.HTTPError as e: return e.code,e.read()
+def die(m): print('::error title=install::'+str(m).replace('\n',' ')[:600]); sys.exit(1)
 def read(p): return req('/files/contents',query={'file':p})
 def write(p,b):
     c,body=req('/files/write',data=b,query={'file':p},method='POST')
     print(p,c)
-    if c not in (200,204): sys.exit(f"write failed: {body[:200]}")
+    if c not in (200,204): die(f"write failed {p} {c}: {body[:200]}")
 c,props=read('/server.properties')
-if c!=200: sys.exit('cannot read server.properties')
+if c!=200: die(f'cannot read server.properties: {c} {props[:200]}')
 level=next(l.split('=',1)[1].strip() for l in props.decode().splitlines() if l.startswith('level-name='))
 here=os.path.dirname(os.path.abspath(__file__))
 for f in ['manifest.json']+['structures/smp/'+n for n in sorted(os.listdir(here+'/structures/smp'))]:
@@ -24,7 +25,7 @@ c,old=read(wp)
 if c==200:
     packs=json.loads(old); write(wp+'.bak',old)
 elif c==404: packs=[]
-else: sys.exit(f'cannot read {wp} ({c}), not overwriting')
+else: die(f'cannot read {wp} ({c}), not overwriting')
 packs=[p for p in packs if p['pack_id']!=h['uuid']]+[{'pack_id':h['uuid'],'version':h['version']}]
 write(wp,json.dumps(packs,indent=2).encode())
 text=props.decode()
