@@ -1,12 +1,19 @@
-import json, os, sys, urllib.request, urllib.parse, urllib.error
+import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 base=os.environ['PANEL_URL'].rstrip('/'); key=os.environ['PANEL_KEY']
 api=f"{base}/api/client/servers/{os.environ['SERVER_ID']}"
 def req(path, data=None, query=None, method=None, ctype='application/octet-stream'):
     url=api+path+('?'+urllib.parse.urlencode(query) if query else '')
     h={'Authorization':f'Bearer {key}','Accept':'application/json','User-Agent':'curl/8','Content-Type':ctype}
-    try:
-        r=urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=60); return r.status,r.read()
-    except urllib.error.HTTPError as e: return e.code,e.read()
+    for attempt in range(8):
+        try:
+            r=urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=60); return r.status,r.read()
+        except urllib.error.HTTPError as e:
+            code,body=e.code,e.read()
+            if attempt<7 and (code>=500 or b'Just a moment' in body): time.sleep(20); continue
+            return code,body
+        except Exception as e:
+            if attempt<7: time.sleep(20); continue
+            return 0,str(e).encode()
 def die(m): print('::error title=install::'+str(m).replace('\n',' ')[:600]); sys.exit(1)
 def read(p): return req('/files/contents',query={'file':p})
 def write(p,b):
