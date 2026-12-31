@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "SMP Structures",
+    "description": "house, mobfarm, mansion",
+    "uuid": "40748106-1c92-408f-8bbb-864160c09b7c",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "43147e5d-d82c-4de6-8470-b29c3efc89ab",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

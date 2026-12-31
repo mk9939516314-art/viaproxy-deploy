@@ -1,0 +1,30 @@
+import json, os, sys, urllib.request, urllib.parse, urllib.error
+base=os.environ['PANEL_URL'].rstrip('/'); key=os.environ['PANEL_KEY']
+api=f"{base}/api/client/servers/{os.environ['SERVER_ID']}"
+def req(path, data=None, query=None, method=None, ctype='application/octet-stream'):
+    url=api+path+('?'+urllib.parse.urlencode(query) if query else '')
+    h={'Authorization':f'Bearer {key}','Accept':'application/json','User-Agent':'curl/8','Content-Type':ctype}
+    try:
+        r=urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=60); return r.status,r.read()
+    except urllib.error.HTTPError as e: return e.code,e.read()
+def read(p): return req('/files/contents',query={'file':p})
+def write(p,b):
+    c,body=req('/files/write',data=b,query={'file':p},method='POST')
+    print(p,c)
+    if c not in (200,204): sys.exit(f"write failed: {body[:200]}")
+c,props=read('/server.properties')
+if c!=200: sys.exit('cannot read server.properties')
+level=next(l.split('=',1)[1].strip() for l in props.decode().splitlines() if l.startswith('level-name='))
+here=os.path.dirname(os.path.abspath(__file__))
+for f in ['manifest.json']+['structures/smp/'+n for n in sorted(os.listdir(here+'/structures/smp'))]:
+    write('/behavior_packs/SMP_Structures/'+f, open(here+'/'+f,'rb').read())
+h=json.load(open(here+'/manifest.json'))['header']
+wp=f'/worlds/{level}/world_behavior_packs.json'
+c,old=read(wp)
+if c==200:
+    packs=json.loads(old); write(wp+'.bak',old)
+elif c==404: packs=[]
+else: sys.exit(f'cannot read {wp} ({c}), not overwriting')
+packs=[p for p in packs if p['pack_id']!=h['uuid']]+[{'pack_id':h['uuid'],'version':h['version']}]
+write(wp,json.dumps(packs,indent=2).encode())
+print('Installed. Restart the server from the panel.')
