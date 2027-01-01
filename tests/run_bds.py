@@ -12,7 +12,7 @@ r = subprocess.run(['curl', '-fsSL', '--http1.1', '--retry', '3', '--max-time', 
 if r.returncode: raise RuntimeError(f'download {r.returncode} {r.stderr}')
 zipfile.ZipFile('bds.zip').extractall('bds'); os.chmod('bds/bedrock_server', 0o755)
 p = open('bds/server.properties').read()
-for k, v in {'level-name': 'level', 'allow-cheats': 'true', 'online-mode': 'false', 'content-log-console-output-enabled': 'true', 'view-distance': '8'}.items():
+for k, v in {'level-name': 'level', 'allow-cheats': 'true', 'online-mode': 'false', 'allow-list': 'false', 'content-log-console-output-enabled': 'true', 'view-distance': '8'}.items():
     p = re.sub(rf'(?m)^{k}=.*$', '', p) + f'\n{k}={v}'
 open('bds/server.properties', 'w').write(p)
 def run(seconds, until):
