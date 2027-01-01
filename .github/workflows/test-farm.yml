@@ -1,0 +1,12 @@
+name: test-farm
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q nbtlib && python3 tests/run_bds.py

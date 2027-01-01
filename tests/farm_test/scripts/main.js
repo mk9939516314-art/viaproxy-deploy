@@ -1,0 +1,66 @@
+// Asli server par: 3 layer water-harvest farm banata hai aur planter ko check karta hai
+import { world, system, GameMode, ItemStack, BlockPermutation } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+const out = (m) => console.warn(`RESULT ${m}`);
+const LAYERS = [100, 106, 112], W = 7, L = 20, TOTAL = LAYERS.length * W * L;
+const dim = () => world.getDimension("overworld");
+const set = (x, y, z, t) => dim().getBlock({ x, y, z }).setType(`minecraft:${t}`);
+const sleep = (t) => system.waitTicks(t);
+function count(type, dy) {
+  let n = 0;
+  for (const y of LAYERS) for (let x = 0; x < W; x++) for (let z = 0; z < L; z++)
+    if (dim().getBlock({ x, y: y + dy, z })?.typeId === `minecraft:${type}`) n++;
+  return n;
+}
+const water = () => count("water", 1) + count("flowing_water", 1);
+const power = (on) => { for (const y of LAYERS) for (let z = 0; z < L; z++) set(-2, y + 1, z, on ? "redstone_block" : "air"); };
+function seedsLeft() {
+  const c = dim().getBlock({ x: 9, y: 101, z: 0 }).getComponent("minecraft:inventory").container;
+  let n = 0;
+  for (let i = 0; i < c.size; i++) n += c.getItem(i)?.amount ?? 0;
+  return n;
+}
+async function main() {
+  dim().runCommand("tickingarea add circle 0 100 0 4 farmtest true");
+  await sleep(200);
+  dim().runCommand("gamerule randomtickspeed 0");
+  for (const y of LAYERS) {
+    for (let x = -3; x <= 9; x++) for (let z = -1; z <= L; z++) set(x, y - 1, z, "stone");
+    for (let z = -1; z <= L; z++) { set(-1, y, z, "water"); set(W, y, z, "water"); set(-2, y, z, "stone"); set(W + 1, y, z, "stone"); }
+    for (const z of [-1, L]) for (let x = -1; x <= W; x++) { set(x, y, z, "stone"); set(x, y + 1, z, "stone"); }
+    for (let x = 0; x < W; x++) for (let z = 0; z < L; z++) set(x, y, z, "farmland");
+    for (let z = 0; z < L; z++) {
+      const d = dim().getBlock({ x: -1, y: y + 1, z });
+      d.setPermutation(BlockPermutation.resolve("minecraft:dispenser", { facing_direction: 5 }));
+      d.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:water_bucket", 1));
+    }
+  }
+  set(9, 101, 0, "chest");
+  const box = dim().getBlock({ x: 9, y: 101, z: 0 }).getComponent("minecraft:inventory").container;
+  for (let i = 0; i < box.size; i++) box.setItem(i, new ItemStack("minecraft:wheat_seeds", 64));
+  const bot = spawnSimulatedPlayer({ dimension: dim(), x: 8.5, y: 107, z: 10.5 }, "1", GameMode.Survival);
+  bot.addEffect("resistance", 20000, { amplifier: 4, showParticles: false });
+  out(`built soil=${count("farmland", 0)}/${TOTAL} seeds=${seedsLeft()}`);
+
+  for (let round = 1; round <= 2; round++) {
+    let t = 0;
+    while (count("wheat", 1) < TOTAL && t < 1200) { await sleep(20); t += 20; }
+    out(`round${round} planted=${count("wheat", 1)}/${TOTAL} after=${t / 20}s seedsLeft=${seedsLeft()}`);
+    power(true);
+    await sleep(300);
+    out(`round${round} water_on water=${water()} wheat=${count("wheat", 1)} farmland=${count("farmland", 0)}`);
+    power(false); await sleep(10); power(true); await sleep(10); power(false);
+    t = 0;
+    while (water() > 0 && t < 600) { await sleep(2); t += 2; }
+    const dryWheat = count("wheat", 1);
+    out(`round${round} water_gone after=${t / 20}s left=${water()} wheat=${dryWheat}`);
+    let first = -1; t = 0;
+    while (count("wheat", 1) < TOTAL && t < 600) {
+      await sleep(10); t += 10;
+      if (first < 0 && count("wheat", 1) > dryWheat) first = t / 20;
+    }
+    out(`round${round} replant first=${first}s all=${t / 20}s wheat=${count("wheat", 1)}/${TOTAL} farmland=${count("farmland", 0)}`);
+  }
+  out("DONE");
+}
+world.afterEvents.worldLoad.subscribe(() => main().catch((e) => out(`ERROR ${e} ${e.stack} DONE`)));

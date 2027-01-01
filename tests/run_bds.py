@@ -1,0 +1,41 @@
+import json, os, re, shutil, subprocess, sys, threading, time, queue, urllib.request, zipfile
+sys.path.insert(0, 'structure_pack')
+from enable_offhand import patch
+def note(t, m, k='notice'): print(f"::{k} title={t}::" + m.replace('%', '%25').replace('\n', '%0A')[-3900:], flush=True)
+ua = {'User-Agent': 'Mozilla/5.0'}
+links = json.load(urllib.request.urlopen(urllib.request.Request('https://net-secondary.web.minecraft-services.net/api/v1.0/download/links', headers=ua)))
+url = next(l['downloadUrl'] for l in links['result']['links'] if l['downloadType'] == 'serverBedrockLinux')
+note('bds', url)
+urllib.request.urlretrieve(url, 'bds.zip') if False else subprocess.run(['curl', '-fsSL', '-A', 'Mozilla/5.0', '-o', 'bds.zip', url], check=True)
+zipfile.ZipFile('bds.zip').extractall('bds'); os.chmod('bds/bedrock_server', 0o755)
+p = open('bds/server.properties').read()
+for k, v in {'level-name': 'level', 'allow-cheats': 'true', 'online-mode': 'false', 'content-log-console-output-enabled': 'true', 'view-distance': '8'}.items():
+    p = re.sub(rf'(?m)^{k}=.*$', '', p) + f'\n{k}={v}'
+open('bds/server.properties', 'w').write(p)
+def run(seconds, until):
+    pr = subprocess.Popen(['./bedrock_server'], cwd='bds', stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, 'LD_LIBRARY_PATH': '.'})
+    q = queue.Queue(); threading.Thread(target=lambda: [q.put(l) for l in pr.stdout], daemon=True).start()
+    log, end = [], time.time() + seconds
+    while time.time() < end and pr.poll() is None:
+        try: l = q.get(timeout=1)
+        except queue.Empty: continue
+        log.append(l.rstrip()); print(l, end='', flush=True)
+        if until in l: break
+    time.sleep(3)
+    try: pr.stdin.write('stop\n'); pr.stdin.flush(); pr.wait(60)
+    except Exception: pr.kill()
+    return log
+run(120, 'Server started')
+dat = 'bds/worlds/level/level.dat'
+b = patch(open(dat, 'rb').read()); open(dat, 'wb').write(b)
+packs = []
+for src in ['farm_pack', 'bot_pack', 'hearts_pack', 'tests/farm_test']:
+    m = json.load(open(src + '/manifest.json'))
+    shutil.copytree(src, 'bds/behavior_packs/' + os.path.basename(src))
+    packs.append({'pack_id': m['header']['uuid'], 'version': m['header']['version']})
+json.dump(packs, open('bds/worlds/level/world_behavior_packs.json', 'w'))
+log = run(480, ' DONE')
+res = [l.split('RESULT ', 1)[1] for l in log if 'RESULT ' in l]
+note('results', '\n'.join(res) or 'no results')
+bad = [l for l in log if re.search(r'ERROR|\[Scripting\].*(Error|SmartFarm)|Version|Pack Stack', l) and 'RESULT' not in l]
+note('log', '\n'.join(bad[:30]) or 'clean')

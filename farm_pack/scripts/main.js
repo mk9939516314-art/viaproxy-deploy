@@ -1,17 +1,20 @@
-import { world, system, EquipmentSlot } from "@minecraft/server";
+import { world, system, EquipmentSlot, BlockVolume } from "@minecraft/server";
 
 // ===== Auto planter (koi chat message nahi) =====
 const STICK = "farm:stick";
-const HALF = 100;            // 200 x 200
-const HEIGHT = 5;            // center se 5 upar / neeche
-const WAIT = 2400;           // 2 minute
+const HALF = 50;             // 100 x 100 x 100, bot ya stick ke aas-paas
+const WAIT = 200;            // paani / fasal hatne ke 10 second baad
 const CROPS = {
   "minecraft:wheat_seeds": "minecraft:wheat",
   "minecraft:beetroot_seeds": "minecraft:beetroot",
   "minecraft:carrot": "minecraft:carrots",
   "minecraft:potato": "minecraft:potatoes",
 };
+const BOXES = ["minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel"];
 const emptySince = new Map();
+const soil = new Map();
+const chests = new Map();
+let found = true; // true = dobara dhoondo
 
 const loadAreas = () => JSON.parse(world.getDynamicProperty("farm:areas") ?? "[]");
 const saveAreas = (a) => world.setDynamicProperty("farm:areas", JSON.stringify(a));
@@ -23,7 +26,7 @@ function setArea(player, dim, loc, remove) {
   const areas = old.filter((o) => !inside(o, a.d, a));
   if (!remove) areas.push(a);
   saveAreas(areas.slice(-10));
-  cache.clear();
+  found = true;
   try {
     player?.playSound(remove ? "note.bass" : "random.levelup");
     dim.spawnParticle("minecraft:villager_happy", { x: a.x + 0.5, y: a.y + 1.5, z: a.z + 0.5 });
@@ -54,73 +57,107 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   } catch {}
 });
 
-const cache = new Map(); // poora area sirf har 5 minute mein scan hota hai
-function* scan(area) {
-  const dim = world.getDimension(area.d);
-  const id = `${area.d},${area.x},${area.y},${area.z}`;
-  let found = cache.get(id);
-  if (!found || system.currentTick - found.at >= 6000) {
-    found = { at: system.currentTick, chests: [], soil: [] };
-    for (let x = area.x - HALF; x < area.x + HALF; x++) {
-      for (let z = area.z - HALF; z < area.z + HALF; z++) {
-        for (let y = area.y - HEIGHT; y <= area.y + HEIGHT; y++) {
-          let t;
-          try { t = dim.getBlock({ x, y, z })?.typeId; } catch { continue; } // unloaded chunk
-          if (t === "minecraft:chest" || t === "minecraft:barrel" || t === "minecraft:trapped_chest") found.chests.push({ x, y, z });
-          else if (t === "minecraft:farmland") found.soil.push({ x, y, z });
+const isBot = (p) => /^\d+$/.test(p.name); // /bot 1, /bot 2 ...
+function centers() {
+  const list = loadAreas().slice();
+  for (const p of world.getAllPlayers()) {
+    if (!isBot(p)) continue;
+    const l = p.location;
+    list.push({ d: p.dimension.id, x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
+  }
+  return list;
+}
+
+// farmland aur chest dhoondna: 16x16x16 tukdon mein, taaki lag na ho
+function* discover() {
+  for (const c of centers()) {
+    const dim = world.getDimension(c.d);
+    const { min, max } = dim.heightRange;
+    for (let x = c.x - HALF; x < c.x + HALF; x += 16) {
+      for (let y = Math.max(min, c.y - HALF); y < Math.min(max, c.y + HALF); y += 16) {
+        for (let z = c.z - HALF; z < c.z + HALF; z += 16) {
+          try {
+            const to = { x: Math.min(x + 15, c.x + HALF - 1), y: Math.min(y + 15, c.y + HALF - 1, max - 1), z: Math.min(z + 15, c.z + HALF - 1) };
+            const hits = dim.getBlocks(new BlockVolume({ x, y, z }, to), { includeTypes: ["minecraft:farmland", ...BOXES] }, true);
+            for (const l of hits.getBlockLocationIterator()) {
+              const t = dim.getBlock(l)?.typeId;
+              const entry = { d: c.d, x: l.x, y: l.y, z: l.z };
+              const key = `${c.d},${l.x},${l.y},${l.z}`;
+              if (t === "minecraft:farmland") soil.set(key, entry);
+              else if (BOXES.includes(t)) chests.set(key, entry);
+            }
+          } catch (e) { console.warn(`SmartFarm scan: ${e}`); }
+          yield;
         }
-        yield;
       }
     }
-    cache.set(id, found);
   }
-  const get = (p) => { try { return dim.getBlock(p); } catch { return undefined; } };
-  const chests = [], ready = [];
-  for (const p of found.chests) { const b = get(p); if (b) chests.push(b); }
-  for (const p of found.soil) {
-    const b = get(p);
-    if (b?.typeId !== "minecraft:farmland") continue;
-    const key = `${area.d},${p.x},${p.y},${p.z}`;
-    if (b.above()?.typeId !== "minecraft:air") { emptySince.delete(key); continue; }
+}
+
+const blockAt = (p) => { try { return world.getDimension(p.d).getBlock(p); } catch { return undefined; } };
+
+function* containers() {
+  for (const p of chests.values()) {
+    const b = blockAt(p);
+    if (b && BOXES.includes(b.typeId)) yield b.getComponent("minecraft:inventory")?.container;
+  }
+  for (const p of world.getAllPlayers()) if (isBot(p)) yield p.getComponent("minecraft:inventory")?.container;
+}
+
+function* seedSlots() {
+  for (const box of containers()) {
+    if (!box) continue;
+    for (let s = 0; s < box.size; s++) {
+      let item;
+      while ((item = box.getItem(s)) && CROPS[item.typeId]) yield { box, s, item };
+    }
+  }
+}
+
+function* plant() {
+  const ready = [];
+  for (const [key, p] of soil) {
+    const b = blockAt(p);
+    if (!b) continue;
+    if (b.typeId !== "minecraft:farmland") { soil.delete(key); emptySince.delete(key); continue; }
+    if (b.above()?.typeId !== "minecraft:air") { emptySince.delete(key); continue; } // paani ya fasal
     if (!emptySince.has(key)) emptySince.set(key, system.currentTick);
-    else if (system.currentTick - emptySince.get(key) >= WAIT) ready.push({ key, b });
+    else if (system.currentTick - emptySince.get(key) >= WAIT) ready.push({ key, p });
     yield;
   }
-  let c = 0, s = 0;
-  for (const { key, b } of ready) {
-    let planted = false;
-    while (!planted && c < chests.length) {
-      let box;
-      try { box = chests[c].getComponent("minecraft:inventory")?.container; } catch {}
-      if (!box || s >= box.size) { c++; s = 0; continue; }
-      const item = box.getItem(s);
-      const crop = item && CROPS[item.typeId];
-      if (!crop) { s++; continue; }
-      try {
-        const up = b.above();
-        if (b.typeId !== "minecraft:farmland" || up?.typeId !== "minecraft:air") break;
-        up.setType(crop);
+  if (!ready.length) return;
+  const seeds = seedSlots();
+  for (const { key, p } of ready) {
+    const next = seeds.next();
+    if (next.done) return; // seeds khatam
+    const { box, s, item } = next.value;
+    try {
+      const b = blockAt(p);
+      const up = b?.above();
+      if (b?.typeId === "minecraft:farmland" && up?.typeId === "minecraft:air") {
+        up.setType(CROPS[item.typeId]);
         if (item.amount > 1) { item.amount -= 1; box.setItem(s, item); }
         else box.setItem(s, undefined);
         emptySince.delete(key);
-        planted = true;
-      } catch { break; }
-    }
+      }
+    } catch (e) { console.warn(`SmartFarm plant: ${e}`); }
     yield;
   }
 }
 
-let busy = false;
+let planting = false, searching = false, lastSearch = 0, known = 0;
 system.runInterval(() => {
-  if (busy) return;
-  const areas = loadAreas();
-  if (!areas.length) return;
-  busy = true;
-  system.runJob((function* () {
-    try { for (const a of areas) yield* scan(a); }
-    finally { busy = false; }
-  })());
-}, 600);
+  const count = centers().length;
+  if (!count) return;
+  if (!searching && (found || count !== known || system.currentTick - lastSearch >= 600)) {
+    searching = true; found = false; known = count; lastSearch = system.currentTick;
+    system.runJob((function* () { try { yield* discover(); } finally { searching = false; } })());
+  }
+  if (!planting) {
+    planting = true;
+    system.runJob((function* () { try { yield* plant(); } finally { planting = false; } })());
+  }
+}, 20);
 
 // ===== Creeper: damage hoga, blocks nahi tootenge =====
 world.beforeEvents.explosion.subscribe((e) => {
