@@ -57,7 +57,7 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   } catch {}
 });
 
-const isBot = (p) => /^\d+$/.test(p.name); // /bot 1, /bot 2 ...
+const isBot = (p) => p.hasTag("farm_bot") || /^\d+$/.test(p.name); // /bot 1, /bot 2 ...
 function centers() {
   const list = loadAreas().slice();
   for (const p of world.getAllPlayers()) {

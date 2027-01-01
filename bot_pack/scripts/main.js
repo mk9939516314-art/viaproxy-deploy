@@ -14,9 +14,13 @@ function protect(bot) {
 }
 
 function spawn(id, at) {
+  // /reload ke baad purana bot abhi world mein ho to usi ko le lo
+  const old = world.getAllPlayers().find((p) => p.name === String(id) && (p.hasTag("farm_bot") || /^\d+$/.test(p.name)));
+  if (old) { live.set(String(id), old); old.addTag("farm_bot"); protect(old); return; }
   const dimension = world.getDimension(at.d);
   const bot = spawnSimulatedPlayer({ dimension, x: at.x, y: at.y, z: at.z }, String(id), GameMode.Survival);
   live.set(String(id), bot);
+  bot.addTag("farm_bot");
   protect(bot);
   try { bot.teleport({ x: at.x, y: at.y, z: at.z }, { dimension, rotation: { x: at.rx, y: at.ry } }); } catch {}
 }
@@ -57,6 +61,15 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
       return { status: CustomCommandStatus.Success };
     },
   );
+});
+
+// naam wala bot: /scriptevent farm:bot chor  |  /scriptevent farm:bot chor leave
+system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
+  if (id !== "farm:bot") return;
+  const [name, action] = message.trim().split(/\s+/);
+  if (!/^[A-Za-z0-9_]{1,16}$/.test(name ?? "")) return;
+  if (action === "leave") leave(name);
+  else if (sourceEntity?.typeId === "minecraft:player") add(name, sourceEntity);
 });
 
 // restart ke baad wapas lao, zinda rakho, jagah se hilne na do

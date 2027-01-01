@@ -9,4 +9,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q nbtlib && python3 tests/run_bds.py
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir old && git archive 09366203bef2089057ef37d2da67322bd282bd15 farm_pack bot_pack | tar x -C old
+          pip install -q nbtlib && python3 tests/run_reload.py
