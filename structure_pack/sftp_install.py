@@ -68,7 +68,7 @@ packs=[p for p in packs if p['pack_id']!=bh['uuid']]+[{'pack_id':bh['uuid'],'ver
 json.dump(packs,open(tmp+'/new','w'),indent=2)
 sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
 # performance settings (visuals / mob spawning wali tick-distance nahi chhedi)
-perf={'server-performance-warning-threshold-ms':'0','view-distance':'16','compression-algorithm':'snappy','client-side-chunk-generation-enabled':'true','emit-server-telemetry':'false'}
+perf={'server-performance-warning-threshold-ms':'0','view-distance':'16','compression-algorithm':'snappy','client-side-chunk-generation-enabled':'true','emit-server-telemetry':'false','texturepack-required':'true'}
 new=[l for l in props.splitlines() if l.split('=')[0].strip() not in perf]+[f'{k}={v}' for k,v in perf.items()]
 if set(new)!=set(props.splitlines()):
     open(tmp+'/old.props','w').write(props); sftp([f'put {tmp}/old.props server.properties.bak-before-perf'])

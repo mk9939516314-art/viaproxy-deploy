@@ -44,5 +44,5 @@ json.dump([{'pack_id': h['uuid'], 'version': h['version']}], open('bds/worlds/le
 log = run(480, ' DONE')
 res = [l.split('RESULT ', 1)[1] for l in log if 'RESULT ' in l]
 note('results', '\n'.join(res) or 'no results')
-bad = [l for l in log if re.search(r'ERROR|farm:|animation|\[Scripting\].*(Error|SmartFarm)|Version|Pack Stack', l) and 'RESULT' not in l]
-note('log', '\n'.join(bad[:30]) or 'clean')
+bad = [l for l in log if re.search(r'ERROR|farm:|animation|\[Scripting\].*(Error|SmartFarm|Emote)|Version|Pack Stack', l) and 'RESULT' not in l]
+note('log', '\n'.join(bad[-30:]) or 'clean')

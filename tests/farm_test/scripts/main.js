@@ -61,11 +61,17 @@ async function main() {
     }
     out(`round${round} replant first=${first}s all=${t / 20}s wheat=${count("wheat", 1)}/${TOTAL} farmland=${count("farmland", 0)}`);
   }
-  bot.teleport({ x: 8.5, y: 101, z: 5.5 }); await sleep(40);
-  const a = bot.runCommand("farm:sit"); await sleep(10);
-  out(`sit ok=${a.successCount} riding=${!!bot.getComponent("minecraft:riding")}`);
-  const b = bot.runCommand("farm:dance 100"), c = bot.runCommand("farm:lay");
-  out(`dance ok=${b.successCount} lay ok=${c.successCount}`);
+  const here = { x: 8.5, y: 101, z: 5.5 };
+  const tagged = () => bot.hasTag("farm_emote");
+  for (const cmd of ["sit", "lay", "dance 1", "dance 6", "dance 100"]) {
+    bot.teleport(here); await sleep(40);
+    const r = bot.runCommand(`farm:${cmd}`); await sleep(30);
+    const on = tagged(), riding = !!bot.getComponent("minecraft:riding");
+    if (cmd === "sit") bot.teleport({ x: 8.5, y: 101, z: 8.5 }); else bot.teleport({ x: 8.5, y: 101, z: 8.5 });
+    await sleep(30);
+    if (cmd === "sit" && tagged()) { bot.runCommand("farm:dance 0"); await sleep(20); }
+    out(`emote "${cmd}" ok=${r.successCount} started=${on} riding=${riding} stopped=${!tagged()}`);
+  }
   out("DONE");
 }
 world.afterEvents.worldLoad.subscribe(() => main().catch((e) => out(`ERROR ${e} ${e.stack} DONE`)));
