@@ -2,11 +2,14 @@ import json, os, re, shutil, subprocess, sys, threading, time, queue, urllib.req
 sys.path.insert(0, 'structure_pack')
 from enable_offhand import patch
 def note(t, m, k='notice'): print(f"::{k} title={t}::" + m.replace('%', '%25').replace('\n', '%0A')[-3900:], flush=True)
+import traceback
+sys.excepthook = lambda t, e, tb: note('crash', ''.join(traceback.format_exception(t, e, tb))[-2000:], 'error')
 ua = {'User-Agent': 'Mozilla/5.0'}
 links = json.load(urllib.request.urlopen(urllib.request.Request('https://net-secondary.web.minecraft-services.net/api/v1.0/download/links', headers=ua)))
 url = next(l['downloadUrl'] for l in links['result']['links'] if l['downloadType'] == 'serverBedrockLinux')
 note('bds', url)
-urllib.request.urlretrieve(url, 'bds.zip') if False else subprocess.run(['curl', '-fsSL', '-A', 'Mozilla/5.0', '-o', 'bds.zip', url], check=True)
+r = subprocess.run(['curl', '-fsSL', '--http1.1', '--retry', '3', '--max-time', '300', '-A', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36', '-H', 'Accept-Language: en-US', '-o', 'bds.zip', url], capture_output=True, text=True)
+if r.returncode: raise RuntimeError(f'download {r.returncode} {r.stderr}')
 zipfile.ZipFile('bds.zip').extractall('bds'); os.chmod('bds/bedrock_server', 0o755)
 p = open('bds/server.properties').read()
 for k, v in {'level-name': 'level', 'allow-cheats': 'true', 'online-mode': 'false', 'content-log-console-output-enabled': 'true', 'view-distance': '8'}.items():
