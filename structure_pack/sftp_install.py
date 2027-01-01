@@ -47,6 +47,17 @@ packs=[p for p in packs if p['pack_id']!=hh['uuid']]+[{'pack_id':hh['uuid'],'ver
 json.dump(packs,open(tmp+'/new','w'),indent=2)
 sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
 note('hearts',f'uploaded and verified, behavior packs={len(packs)}')
+fp=os.path.join(here,'..','farm_pack'); F='behavior_packs/Smart_Farm'
+ff=['manifest.json','scripts/main.js','items/farm_stick.json','recipes/farm_stick.json']
+sftp([f'-mkdir {F}',f'-mkdir {F}/scripts',f'-mkdir {F}/items',f'-mkdir {F}/recipes']+[f'put {fp}/{f} {F}/{f}' for f in ff])
+for i,f in enumerate(ff):
+    sftp([f'get {F}/{f} {tmp}/f{i}'])
+    if not filecmp.cmp(f'{fp}/{f}',f'{tmp}/f{i}',shallow=False): note('verify',f+' mismatch','error'); sys.exit(1)
+fh=json.load(open(fp+'/manifest.json'))['header']
+packs=[p for p in packs if p['pack_id']!=fh['uuid']]+[{'pack_id':fh['uuid'],'version':fh['version']}]
+json.dump(packs,open(tmp+'/new','w'),indent=2)
+sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
+note('smartfarm',f'uploaded and verified, behavior packs={len(packs)}')
 cheat=[l.strip() for l in props.splitlines() if l.startswith('allow-cheats=')]
 note('cheats-before',cheat)
 if cheat!=['allow-cheats=true']:

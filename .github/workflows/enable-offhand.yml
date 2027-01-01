@@ -1,0 +1,24 @@
+name: enable-offhand
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Server STOP karne ke baad 'stopped' likho (experiment permanent hai)"
+        required: true
+permissions:
+  contents: read
+jobs:
+  j:
+    if: github.event.inputs.confirm == 'stopped'
+    runs-on: ubuntu-latest
+    env:
+      SERVER_ID: ${{ secrets.SERVER_ID }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SFTP_PRIVATE_KEY" > ~/.ssh/panel_key
+          chmod 600 ~/.ssh/panel_key
+          pip install -q nbtlib
+          python3 structure_pack/enable_offhand.py
