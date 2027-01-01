@@ -28,7 +28,8 @@ def run(seconds, until):
     try: pr.stdin.write('stop\n'); pr.stdin.flush(); pr.wait(60)
     except Exception: pr.kill()
     return log
-run(120, 'Server started')
+first = run(180, 'Server started')
+if not os.path.exists('bds/worlds/level/level.dat'): note('first-start', '\n'.join(first[-40:]) + '\nworlds=' + str(os.listdir('bds/worlds') if os.path.exists('bds/worlds') else None), 'error'); sys.exit(1)
 dat = 'bds/worlds/level/level.dat'
 b = patch(open(dat, 'rb').read()); open(dat, 'wb').write(b)
 packs = []
