@@ -23,6 +23,7 @@ function setArea(player, dim, loc, remove) {
   const areas = old.filter((o) => !inside(o, a.d, a));
   if (!remove) areas.push(a);
   saveAreas(areas.slice(-10));
+  cache.clear();
   try {
     player?.playSound(remove ? "note.bass" : "random.levelup");
     dim.spawnParticle("minecraft:villager_happy", { x: a.x + 0.5, y: a.y + 1.5, z: a.z + 0.5 });
@@ -53,27 +54,37 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   } catch {}
 });
 
+const cache = new Map(); // poora area sirf har 5 minute mein scan hota hai
 function* scan(area) {
   const dim = world.getDimension(area.d);
-  const chests = [], ready = [];
-  for (let x = area.x - HALF; x < area.x + HALF; x++) {
-    for (let z = area.z - HALF; z < area.z + HALF; z++) {
-      for (let y = area.y - HEIGHT; y <= area.y + HEIGHT; y++) {
-        let b;
-        try { b = dim.getBlock({ x, y, z }); } catch { continue; } // unloaded chunk
-        if (!b) continue;
-        const t = b.typeId;
-        if (t === "minecraft:chest" || t === "minecraft:barrel" || t === "minecraft:trapped_chest") chests.push(b);
-        else if (t === "minecraft:farmland") {
-          const up = b.above();
-          const key = `${area.d},${x},${y},${z}`;
-          if (up?.typeId !== "minecraft:air") { emptySince.delete(key); continue; }
-          if (!emptySince.has(key)) emptySince.set(key, system.currentTick);
-          else if (system.currentTick - emptySince.get(key) >= WAIT) ready.push({ key, b });
+  const id = `${area.d},${area.x},${area.y},${area.z}`;
+  let found = cache.get(id);
+  if (!found || system.currentTick - found.at >= 6000) {
+    found = { at: system.currentTick, chests: [], soil: [] };
+    for (let x = area.x - HALF; x < area.x + HALF; x++) {
+      for (let z = area.z - HALF; z < area.z + HALF; z++) {
+        for (let y = area.y - HEIGHT; y <= area.y + HEIGHT; y++) {
+          let t;
+          try { t = dim.getBlock({ x, y, z })?.typeId; } catch { continue; } // unloaded chunk
+          if (t === "minecraft:chest" || t === "minecraft:barrel" || t === "minecraft:trapped_chest") found.chests.push({ x, y, z });
+          else if (t === "minecraft:farmland") found.soil.push({ x, y, z });
         }
+        yield;
       }
-      yield;
     }
+    cache.set(id, found);
+  }
+  const get = (p) => { try { return dim.getBlock(p); } catch { return undefined; } };
+  const chests = [], ready = [];
+  for (const p of found.chests) { const b = get(p); if (b) chests.push(b); }
+  for (const p of found.soil) {
+    const b = get(p);
+    if (b?.typeId !== "minecraft:farmland") continue;
+    const key = `${area.d},${p.x},${p.y},${p.z}`;
+    if (b.above()?.typeId !== "minecraft:air") { emptySince.delete(key); continue; }
+    if (!emptySince.has(key)) emptySince.set(key, system.currentTick);
+    else if (system.currentTick - emptySince.get(key) >= WAIT) ready.push({ key, b });
+    yield;
   }
   let c = 0, s = 0;
   for (const { key, b } of ready) {
@@ -109,7 +120,7 @@ system.runInterval(() => {
     try { for (const a of areas) yield* scan(a); }
     finally { busy = false; }
   })());
-}, 200);
+}, 600);
 
 // ===== Creeper: damage hoga, blocks nahi tootenge =====
 world.beforeEvents.explosion.subscribe((e) => {
@@ -167,4 +178,4 @@ system.runInterval(() => {
   if (changed) {
     world.setDynamicProperty("farm:lit", JSON.stringify(Object.fromEntries([...leftovers, ...lit.values()].map((v, i) => [i, v]))));
   }
-}, 4);
+}, 2);

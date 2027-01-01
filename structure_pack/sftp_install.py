@@ -58,6 +58,22 @@ packs=[p for p in packs if p['pack_id']!=fh['uuid']]+[{'pack_id':fh['uuid'],'ver
 json.dump(packs,open(tmp+'/new','w'),indent=2)
 sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
 note('smartfarm',f'uploaded and verified, behavior packs={len(packs)}')
+bp=os.path.join(here,'..','bot_pack'); B='behavior_packs/Farm_Bots'; bf=['manifest.json','scripts/main.js']
+sftp([f'-mkdir {B}',f'-mkdir {B}/scripts']+[f'put {bp}/{f} {B}/{f}' for f in bf])
+for i,f in enumerate(bf):
+    sftp([f'get {B}/{f} {tmp}/b{i}'])
+    if not filecmp.cmp(f'{bp}/{f}',f'{tmp}/b{i}',shallow=False): note('verify',f+' mismatch','error'); sys.exit(1)
+bh=json.load(open(bp+'/manifest.json'))['header']
+packs=[p for p in packs if p['pack_id']!=bh['uuid']]+[{'pack_id':bh['uuid'],'version':bh['version']}]
+json.dump(packs,open(tmp+'/new','w'),indent=2)
+sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
+# performance settings (visuals / mob spawning wali tick-distance nahi chhedi)
+perf={'server-performance-warning-threshold-ms':'0','view-distance':'16','compression-algorithm':'snappy','client-side-chunk-generation-enabled':'true','emit-server-telemetry':'false'}
+new=[l for l in props.splitlines() if l.split('=')[0].strip() not in perf]+[f'{k}={v}' for k,v in perf.items()]
+if set(new)!=set(props.splitlines()):
+    open(tmp+'/old.props','w').write(props); sftp([f'put {tmp}/old.props server.properties.bak-before-perf'])
+    props='\n'.join(new)+'\n'; open(tmp+'/props','w').write(props); sftp([f'put {tmp}/props server.properties'])
+note('bots-and-perf',f'uploaded, behavior packs={len(packs)}, perf settings set')
 cheat=[l.strip() for l in props.splitlines() if l.startswith('allow-cheats=')]
 note('cheats-before',cheat)
 if cheat!=['allow-cheats=true']:

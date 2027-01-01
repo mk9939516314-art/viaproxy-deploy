@@ -1,11 +1,11 @@
-# level.dat mein Off-hand Parity experiment on karta hai. SERVER BAND HONA CHAHIYE.
+# level.dat mein Off-hand Parity + Beta APIs experiments on karta hai. SERVER BAND HONA CHAHIYE.
 import io, os, struct, subprocess, sys, tempfile, time
 import nbtlib
 def patch(raw):
     ver, n = struct.unpack('<ii', raw[:8])
     f = nbtlib.File.parse(io.BytesIO(raw[8:8+n]), byteorder='little')
     ex = f.get('experiments', nbtlib.Compound())
-    for k in ('offhand_parity', 'experiments_ever_used', 'saved_with_toggled_experiments'):
+    for k in ('offhand_parity', 'gametest', 'experiments_ever_used', 'saved_with_toggled_experiments'):
         ex[k] = nbtlib.Byte(1)
     f['experiments'] = ex
     out = io.BytesIO(); f.write(out, byteorder='little'); b = out.getvalue()
@@ -19,4 +19,4 @@ if __name__ == '__main__':
     raw = open(tmp+'/level.dat','rb').read()
     open(tmp+'/new.dat','wb').write(patch(raw))
     sftp([f'put {tmp}/level.dat worlds/level/level.dat.before-offhand-{int(time.time())}', f'put {tmp}/new.dat worlds/level/level.dat'])
-    print('::notice title=offhand::ON. Ab server start karo.')
+    print('::notice title=experiments::Off-hand + Beta APIs ON. Ab server start karo.')
