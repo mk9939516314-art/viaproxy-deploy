@@ -1,0 +1,3988 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.farm.dance1": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance11": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance21": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance31": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance41": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance51": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance61": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance71": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance81": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance91": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-160 + math.sin(query.anim_time * 720 + 180) * 30",
+      0,
+      "0 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance2": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance12": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance22": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance32": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance42": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance52": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance62": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance72": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance82": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance92": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      0,
+      0,
+      "100 + math.sin(query.anim_time * 720 + 0) * 25"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-100 + math.sin(query.anim_time * 720 + 180) * 25"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance3": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance13": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance23": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance33": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance43": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance53": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance63": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance73": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance83": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance93": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 0) * 70",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 720 + 180) * 70",
+      0,
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance4": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance14": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance24": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance34": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance44": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance54": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance64": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance74": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance84": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance94": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-110 + math.sin(query.anim_time * 360 + 0) * 40",
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance5": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance15": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance25": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance35": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance45": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance55": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance65": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance75": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance85": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    }
+   }
+  },
+  "animation.farm.dance95": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 0) * 360",
+      0,
+      15
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 180 + 180) * 360",
+      0,
+      -15
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance6": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance16": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance26": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance36": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance46": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance56": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance66": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance76": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance86": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance96": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      -170,
+      0,
+      "0 + math.sin(query.anim_time * 540 + 0) * 45"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance7": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance17": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance27": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance37": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance47": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance57": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance67": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance77": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance87": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance97": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 0) * 20",
+      "-30 + math.sin(query.anim_time * 1440 + 90) * 15",
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 1440 + 180) * 20",
+      "30 + math.sin(query.anim_time * 1440 + 270) * 15",
+      0
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance8": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance18": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance28": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance38": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance48": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance58": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance68": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance78": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance88": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance98": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-90 + math.sin(query.anim_time * 360 + 0) * 90",
+      0,
+      "30 + math.sin(query.anim_time * 360 + 90) * 30"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      0,
+      0,
+      "-40 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance9": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance19": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance29": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance39": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance49": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance59": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance69": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance79": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance89": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance99": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 60",
+      0,
+      "60 + math.sin(query.anim_time * 720 + 90) * 40"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 60",
+      0,
+      "-60 + math.sin(query.anim_time * 720 + 270) * 40"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance10": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 12"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-4 + math.sin(query.anim_time * 360 + 0) * 8"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance20": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "math.abs(math.sin(query.anim_time * 360)) * 5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance30": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 180) * 35",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance40": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "query.anim_time * 180",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance50": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 40",
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance60": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      0,
+      0,
+      "20 + math.sin(query.anim_time * 720 + 0) * 20"
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      0,
+      0,
+      "-20 + math.sin(query.anim_time * 720 + 180) * 20"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance70": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "waist": {
+     "rotation": [
+      0,
+      0,
+      "0 + math.sin(query.anim_time * 360 + 90) * 15"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "root": {
+     "position": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 4",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.dance80": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 30",
+      0,
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "15 + math.sin(query.anim_time * 720 + 0) * 20",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance90": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 12",
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "root": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 360 + 0) * 60",
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 0) * 25",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 360 + 180) * 25",
+      0,
+      0
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    }
+   }
+  },
+  "animation.farm.dance100": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "head": {
+     "rotation": [
+      0,
+      "0 + math.sin(query.anim_time * 720 + 0) * 35",
+      0
+     ]
+    },
+    "waist": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 720 + 0) * 10",
+      "0 + math.sin(query.anim_time * 360 + 0) * 20",
+      "0 + math.sin(query.anim_time * 360 + 0) * 10"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-60 + math.sin(query.anim_time * 720 + 0) * 15",
+      0,
+      "-20 + math.sin(query.anim_time * 360 + 0) * 50"
+     ]
+    },
+    "root": {
+     "position": [
+      0,
+      "2 + math.sin(query.anim_time * 720 + 0) * 2",
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.lay": {
+   "loop": true,
+   "override_previous_animation": true,
+   "bones": {
+    "root": {
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "position": [
+      0,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  "animation.farm.stop": {
+   "loop": false,
+   "animation_length": 0.05,
+   "bones": {}
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "format_version": 2,
+ "header": {
+  "name": "Sit Lay Dance",
+  "description": "/sit /lay /dance 1-100",
+  "uuid": "1e6b939b-dae2-4889-8393-d463555db123",
+  "version": [
+   1,
+   0,
+   0
+  ],
+  "min_engine_version": [
+   1,
+   26,
+   70
+  ]
+ },
+ "modules": [
+  {
+   "type": "data",
+   "uuid": "05a6dd2c-a12e-47e4-99e2-881fdeef0a3d",
+   "version": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "script",
+   "uuid": "ed741773-6c6c-49dd-909d-b01e078610a1",
+   "version": [
+    1,
+    0,
+    0
+   ],
+   "language": "javascript",
+   "entry": "scripts/main.js"
+  }
+ ],
+ "dependencies": [
+  {
+   "module_name": "@minecraft/server",
+   "version": "2.13.0-beta"
+  },
+  {
+   "uuid": "b3e9e98e-82ce-4288-ad9a-427fe0347330",
+   "version": [
+    1,
+    0,
+    0
+   ]
+  }
+ ]
+}

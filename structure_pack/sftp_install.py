@@ -74,6 +74,27 @@ if set(new)!=set(props.splitlines()):
     open(tmp+'/old.props','w').write(props); sftp([f'put {tmp}/old.props server.properties.bak-before-perf'])
     props='\n'.join(new)+'\n'; open(tmp+'/props','w').write(props); sftp([f'put {tmp}/props server.properties'])
 note('bots-and-perf',f'uploaded, behavior packs={len(packs)}, perf settings set')
+def upload(src,dst):
+    root=os.path.join(here,'..',src); fs=[]; ds={dst}
+    for d,_,names_ in os.walk(root):
+        for n in names_:
+            r=os.path.relpath(os.path.join(d,n),root); fs.append(r)
+            if os.path.dirname(r): ds.add(dst+'/'+os.path.dirname(r))
+    sftp([f'-mkdir {d}' for d in [dst.split('/')[0]]+sorted(ds)]+[f'put {root}/{f} {dst}/{f}' for f in fs])
+    for i,f in enumerate(fs):
+        sftp([f'get {dst}/{f} {tmp}/e{i}'])
+        if not filecmp.cmp(f'{root}/{f}',f'{tmp}/e{i}',shallow=False): note('verify',f+' mismatch','error'); sys.exit(1)
+    h=json.load(open(root+'/manifest.json'))['header']; return {'pack_id':h['uuid'],'version':h['version']}
+eb=upload('emote_pack','behavior_packs/Sit_Lay_Dance'); er=upload('emote_rp','resource_packs/Sit_Lay_Dance_RP')
+packs=[p for p in packs if p['pack_id']!=eb['pack_id']]+[eb]
+json.dump(packs,open(tmp+'/new','w'),indent=2); sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
+rp=[]
+if 'world_resource_packs.json' in names:
+    sftp([f'get {q(w+"/world_resource_packs.json")} {tmp}/wrp']); rp=json.load(open(tmp+'/wrp'))
+    sftp([f'put {tmp}/wrp {q(w+"/world_resource_packs.json.bak")}'])
+rp=[p for p in rp if p['pack_id']!=er['pack_id']]+[er]
+json.dump(rp,open(tmp+'/rp','w'),indent=2); sftp([f'put {tmp}/rp {q(w+"/world_resource_packs.json")}'])
+note('emotes',f'uploaded and verified, behavior packs={len(packs)} resource packs={len(rp)}')
 cheat=[l.strip() for l in props.splitlines() if l.startswith('allow-cheats=')]
 note('cheats-before',cheat)
 if cheat!=['allow-cheats=true']:

@@ -61,6 +61,11 @@ async function main() {
     }
     out(`round${round} replant first=${first}s all=${t / 20}s wheat=${count("wheat", 1)}/${TOTAL} farmland=${count("farmland", 0)}`);
   }
+  bot.teleport({ x: 8.5, y: 101, z: 5.5 }); await sleep(40);
+  const a = bot.runCommand("farm:sit"); await sleep(10);
+  out(`sit ok=${a.successCount} riding=${!!bot.getComponent("minecraft:riding")}`);
+  const b = bot.runCommand("farm:dance 100"), c = bot.runCommand("farm:lay");
+  out(`dance ok=${b.successCount} lay ok=${c.successCount}`);
   out("DONE");
 }
 world.afterEvents.worldLoad.subscribe(() => main().catch((e) => out(`ERROR ${e} ${e.stack} DONE`)));

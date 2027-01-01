@@ -33,13 +33,16 @@ if not os.path.exists('bds/worlds/level/level.dat'): note('first-start', '\n'.jo
 dat = 'bds/worlds/level/level.dat'
 b = patch(open(dat, 'rb').read()); open(dat, 'wb').write(b)
 packs = []
-for src in ['farm_pack', 'bot_pack', 'hearts_pack', 'tests/farm_test']:
+for src in ['farm_pack', 'bot_pack', 'hearts_pack', 'emote_pack', 'tests/farm_test']:
     m = json.load(open(src + '/manifest.json'))
     shutil.copytree(src, 'bds/behavior_packs/' + os.path.basename(src))
     packs.append({'pack_id': m['header']['uuid'], 'version': m['header']['version']})
 json.dump(packs, open('bds/worlds/level/world_behavior_packs.json', 'w'))
+shutil.copytree('emote_rp', 'bds/resource_packs/emote_rp')
+h = json.load(open('emote_rp/manifest.json'))['header']
+json.dump([{'pack_id': h['uuid'], 'version': h['version']}], open('bds/worlds/level/world_resource_packs.json', 'w'))
 log = run(480, ' DONE')
 res = [l.split('RESULT ', 1)[1] for l in log if 'RESULT ' in l]
 note('results', '\n'.join(res) or 'no results')
-bad = [l for l in log if re.search(r'ERROR|\[Scripting\].*(Error|SmartFarm)|Version|Pack Stack', l) and 'RESULT' not in l]
+bad = [l for l in log if re.search(r'ERROR|farm:|animation|\[Scripting\].*(Error|SmartFarm)|Version|Pack Stack', l) and 'RESULT' not in l]
 note('log', '\n'.join(bad[:30]) or 'clean')

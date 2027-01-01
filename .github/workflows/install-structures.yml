@@ -2,6 +2,9 @@ name: install-structures
 on:
   workflow_dispatch:
     inputs:
+      restart:
+        description: "true likho tabhi restart hoga"
+        default: "false"
       force:
         description: "true = players online hon tab bhi restart"
         default: "false"
@@ -25,6 +28,7 @@ jobs:
           chmod 600 ~/.ssh/panel_key
           python3 structure_pack/sftp_install.py
       - name: restart via panel API
+        if: github.event.inputs.restart == 'true'
         continue-on-error: true
         run: |
           pip install -q websockets
