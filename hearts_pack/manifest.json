@@ -1,0 +1,9 @@
+{
+  "format_version": 2,
+  "header": {"name": "minecraft resource pack", "description": "Join ke baad 5 second hearts hidden", "uuid": "e1bb3e56-d01b-41c2-8a03-ebeb0b5d32ee", "version": [1,0,0], "min_engine_version": [1,21,90]},
+  "modules": [
+    {"type": "data", "uuid": "3985317a-3eb0-4035-8704-7b78731ae65f", "version": [1,0,0]},
+    {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": "457993c4-64eb-4195-8b43-1c103a362e82", "version": [1,0,0]}
+  ],
+  "dependencies": [{"module_name": "@minecraft/server", "version": "2.0.0"}]
+}

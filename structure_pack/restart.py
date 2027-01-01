@@ -39,5 +39,5 @@ for i in range(30):
 post('/power',{'signal':'start'})
 time.sleep(5)
 out=asyncio.run(console(90))
-note('boot','\n'.join(l for l in out.split('\n') if re.search(r'Pack|SMP|ERROR|WARN|Server started|Version|structure',l,re.I))[-3800:])
+note('boot','\n'.join(l for l in out.split('\n') if re.search(r'Pack|SMP|Script|Hearts|minecraft resource|ERROR|WARN|Server started|Version|structure',l,re.I))[-3800:])
 note('state',state())

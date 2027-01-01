@@ -36,6 +36,17 @@ h=json.load(open(here+'/manifest.json'))['header']
 packs=[p for p in packs if p['pack_id']!=h['uuid']]+[{'pack_id':h['uuid'],'version':h['version']}]
 json.dump(packs,open(tmp+'/new','w'),indent=2)
 sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
+hp=os.path.join(here,'..','hearts_pack'); H='behavior_packs/Hide_Hearts'
+hf=['manifest.json','scripts/main.js']
+sftp([f'-mkdir {H}',f'-mkdir {H}/scripts']+[f'put {hp}/{f} {H}/{f}' for f in hf])
+for i,f in enumerate(hf):
+    sftp([f'get {H}/{f} {tmp}/h{i}'])
+    if not filecmp.cmp(f'{hp}/{f}',f'{tmp}/h{i}',shallow=False): note('verify',f+' mismatch','error'); sys.exit(1)
+hh=json.load(open(hp+'/manifest.json'))['header']
+packs=[p for p in packs if p['pack_id']!=hh['uuid']]+[{'pack_id':hh['uuid'],'version':hh['version']}]
+json.dump(packs,open(tmp+'/new','w'),indent=2)
+sftp([f'put {tmp}/new {q(w+"/world_behavior_packs.json")}'])
+note('hearts',f'uploaded and verified, behavior packs={len(packs)}')
 cheat=[l.strip() for l in props.splitlines() if l.startswith('allow-cheats=')]
 note('cheats-before',cheat)
 if cheat!=['allow-cheats=true']:
