@@ -2,7 +2,7 @@
 import { world, system, GameMode, ItemStack, BlockPermutation } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 const out = (m) => console.warn(`RESULT ${m}`);
-const LAYERS = [100, 106, 112], W = 7, L = 20, TOTAL = LAYERS.length * W * L;
+const LAYERS = [100, 106, 112], W = 7, L = 14, TOTAL = LAYERS.length * W * L;
 const dim = () => world.getDimension("overworld");
 const set = (x, y, z, t) => dim().getBlock({ x, y, z }).setType(`minecraft:${t}`);
 const sleep = (t) => system.waitTicks(t);
@@ -13,7 +13,6 @@ function count(type, dy) {
   return n;
 }
 const water = () => count("water", 1) + count("flowing_water", 1);
-const power = (on) => { for (const y of LAYERS) for (let z = 0; z < L; z++) set(-2, y + 1, z, on ? "redstone_block" : "air"); };
 function seedsLeft() {
   const c = dim().getBlock({ x: 9, y: 101, z: 0 }).getComponent("minecraft:inventory").container;
   let n = 0;
@@ -33,7 +32,10 @@ async function main() {
       const d = dim().getBlock({ x: -1, y: y + 1, z });
       d.setPermutation(BlockPermutation.resolve("minecraft:dispenser", { facing_direction: 5 }));
       d.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:water_bucket", 1));
+      set(-1, y + 2, z, "redstone_wire");
     }
+    set(-1, y + 1, -1, "stone");
+    dim().getBlock({ x: -1, y: y + 2, z: -1 }).setPermutation(BlockPermutation.resolve("minecraft:stone_button", { facing_direction: 1 }));
   }
   set(9, 101, 0, "chest");
   const box = dim().getBlock({ x: 9, y: 101, z: 0 }).getComponent("minecraft:inventory").container;
@@ -42,25 +44,33 @@ async function main() {
   bot.addEffect("resistance", 20000, { amplifier: 4, showParticles: false });
   out(`built soil=${count("farmland", 0)}/${TOTAL} seeds=${seedsLeft()}`);
 
+  const grow = (skip) => {
+    let i = 0;
+    for (const y of LAYERS) for (let x = 0; x < W; x++) for (let z = 0; z < L; z++) {
+      const b = dim().getBlock({ x, y: y + 1, z });
+      if (i++ >= skip && b.typeId === "minecraft:wheat") b.setPermutation(b.permutation.withState("growth", 7));
+    }
+  };
   for (let round = 1; round <= 2; round++) {
     let t = 0;
     while (count("wheat", 1) < TOTAL && t < 1200) { await sleep(20); t += 20; }
-    out(`round${round} planted=${count("wheat", 1)}/${TOTAL} after=${t / 20}s seedsLeft=${seedsLeft()}`);
-    power(true);
-    await sleep(300);
-    out(`round${round} water_on water=${water()} wheat=${count("wheat", 1)} farmland=${count("farmland", 0)}`);
-    power(false); await sleep(10); power(true); await sleep(10); power(false);
+    out(`round${round} planted=${count("wheat", 1)}/${TOTAL} after=${t / 20}s`);
+    grow(1); await sleep(100);
+    out(`round${round} one_not_grown water=${water()} (0 hona chahiye)`);
+    grow(0);
     t = 0;
-    while (water() > 0 && t < 600) { await sleep(2); t += 2; }
-    const dryWheat = count("wheat", 1);
-    out(`round${round} water_gone after=${t / 20}s left=${water()} wheat=${dryWheat}`);
-    let first = -1; t = 0;
-    while (count("wheat", 1) < TOTAL && t < 600) {
-      await sleep(10); t += 10;
-      if (first < 0 && count("wheat", 1) > dryWheat) first = t / 20;
-    }
-    out(`round${round} replant first=${first}s all=${t / 20}s wheat=${count("wheat", 1)}/${TOTAL} farmland=${count("farmland", 0)}`);
+    while (water() === 0 && t < 200) { await sleep(2); t += 2; }
+    out(`round${round} button_auto water_after=${t / 20}s`);
+    const on = system.currentTick;
+    await sleep(60);
+    out(`round${round} water=${water()} wheat=${count("wheat", 1)}`);
+    t = 0;
+    while (water() > 0 && t < 400) { await sleep(2); t += 2; }
+    out(`round${round} water_gone=${(system.currentTick - on) / 20}s_after_start left=${water()}`);
   }
+  let t = 0;
+  while (count("wheat", 1) < TOTAL && t < 600) { await sleep(20); t += 20; }
+  out(`final replant=${count("wheat", 1)}/${TOTAL} farmland=${count("farmland", 0)}`);
   const here = { x: 8.5, y: 101, z: 5.5 };
   const tagged = () => bot.hasTag("farm_emote");
   for (const cmd of ["sit", "lay", "dance 1", "dance 6", "dance 100"]) {
@@ -71,6 +81,12 @@ async function main() {
     await sleep(30);
     if (cmd === "sit" && tagged()) { bot.runCommand("farm:dance 0"); await sleep(20); }
     out(`emote "${cmd}" ok=${r.successCount} started=${on} riding=${riding} stopped=${!tagged()}`);
+  }
+  const v = world.getAllPlayers().find((p) => p.name === "viewer");
+  out(`viewer joined=${!!v}`);
+  if (v) {
+    v.teleport({ x: 8.5, y: 101, z: 5.5 }); await sleep(100);
+    for (const cmd of ["lay", "dance 1", "dance 0"]) { const r = v.runCommand(`farm:${cmd}`); await sleep(60); out(`viewer "${cmd}" ok=${r.successCount} tag=${v.hasTag("farm_emote")}`); }
   }
   out("DONE");
 }

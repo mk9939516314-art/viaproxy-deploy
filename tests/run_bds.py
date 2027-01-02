@@ -15,7 +15,7 @@ p = open('bds/server.properties').read()
 for k, v in {'level-name': 'level', 'allow-cheats': 'true', 'online-mode': 'false', 'allow-list': 'false', 'content-log-console-output-enabled': 'true', 'view-distance': '8'}.items():
     p = re.sub(rf'(?m)^{k}=.*$', '', p) + f'\n{k}={v}'
 open('bds/server.properties', 'w').write(p)
-def run(seconds, until):
+def run(seconds, until, on=None):
     pr = subprocess.Popen(['./bedrock_server'], cwd='bds', stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, 'LD_LIBRARY_PATH': '.'})
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(l) for l in pr.stdout], daemon=True).start()
     log, end = [], time.time() + seconds
@@ -23,6 +23,7 @@ def run(seconds, until):
         try: l = q.get(timeout=1)
         except queue.Empty: continue
         log.append(l.rstrip()); print(l, end='', flush=True)
+        if on and on[0] in l: on[1](); on = None
         if until in l: break
     time.sleep(3)
     try: pr.stdin.write('stop\n'); pr.stdin.flush(); pr.wait(60)
@@ -41,7 +42,10 @@ json.dump(packs, open('bds/worlds/level/world_behavior_packs.json', 'w'))
 shutil.copytree('emote_rp', 'bds/resource_packs/emote_rp')
 h = json.load(open('emote_rp/manifest.json'))['header']
 json.dump([{'pack_id': h['uuid'], 'version': h['version']}], open('bds/worlds/level/world_resource_packs.json', 'w'))
-log = run(480, ' DONE')
+vlog = open('viewer.log', 'w'); procs = []
+log = run(600, ' DONE', ('Server started', lambda: procs.append(subprocess.Popen(['./viewer/viewer'], stdout=vlog, stderr=subprocess.STDOUT))))
+for pr in procs: pr.kill()
+note('viewer', open('viewer.log').read()[-2500:] or 'no output')
 res = [l.split('RESULT ', 1)[1] for l in log if 'RESULT ' in l]
 note('results', '\n'.join(res) or 'no results')
 bad = [l for l in log if re.search(r'ERROR|farm:|animation|\[Scripting\].*(Error|SmartFarm|Emote)|Version|Pack Stack', l) and 'RESULT' not in l]

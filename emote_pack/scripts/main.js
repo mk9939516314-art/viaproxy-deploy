@@ -7,32 +7,9 @@ const active = new Map();
 // "0" = animation apne aap band nahi hoti; band karna server karta hai
 const play = (p, name) => p.playAnimation(`animation.farm.${name}`, { controller: "farm_emote", stopExpression: "0", blendOutTime: 0.2 });
 
-const ease = { easeTime: 0.6, easeType: "InOutSine" };
-function cameraOut(p) {
-  const h = p.getHeadLocation();
-  const yaw = (p.getRotation().y * Math.PI) / 180;
-  const len = Math.hypot(1, 0.25);
-  const dir = { x: -Math.sin(yaw) / len, y: 0.25 / len, z: Math.cos(yaw) / len };
-  let dist = 4;
-  const hit = p.dimension.getBlockFromRay(h, dir, { maxDistance: dist, includePassableBlocks: false });
-  if (hit) {
-    const b = hit.block.location, f = hit.faceLocation;
-    dist = Math.max(0.5, Math.hypot(b.x + f.x - h.x, b.y + f.y - h.y, b.z + f.z - h.z) - 0.3);
-  }
-  p.camera.setCamera("minecraft:free", {
-    location: { x: h.x + dir.x * dist, y: h.y + dir.y * dist, z: h.z + dir.z * dist },
-    facingLocation: { x: h.x, y: h.y - 0.7, z: h.z },
-    easeOptions: ease,
-  });
-}
-
-function cameraBack(p) {
-  const h = p.getHeadLocation(), v = p.getViewDirection();
-  p.camera.setCamera("minecraft:free", { location: h, facingLocation: { x: h.x + v.x, y: h.y + v.y, z: h.z + v.z }, easeOptions: ease });
-  system.runTimeout(() => {
-    if (p.isValid && !active.has(p.id)) p.camera.clear();
-  }, 13);
-}
+// game ka apna third-person mode: camera player ke saath ghoomta hai
+const cameraOut = (p) => p.camera.setCamera("minecraft:third_person");
+const cameraBack = (p) => p.camera.clear();
 
 const safe = (what, fn) => { try { fn(); } catch (e) { console.warn(`Emote ${what}: ${e}`); } };
 

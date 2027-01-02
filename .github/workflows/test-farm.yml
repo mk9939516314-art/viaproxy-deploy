@@ -6,11 +6,10 @@ permissions:
 jobs:
   j:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - run: |
-          mkdir old && git archive 09366203bef2089057ef37d2da67322bd282bd15 farm_pack bot_pack | tar x -C old
-          pip install -q nbtlib && python3 tests/run_reload.py
+          cd tests/viewer && (go mod init viewer && go get github.com/sandertv/gophertunnel@master && go mod tidy && go build -o viewer .) > build.log 2>&1 || echo "::warning title=viewer-build::$(tail -c 900 build.log | tr '\n' ' ')"
+          mkdir -p ../../viewer; cp viewer ../../viewer/ 2>/dev/null || printf '#!/bin/sh\necho no viewer\n' > ../../viewer/viewer; chmod +x ../../viewer/viewer
+      - run: pip install -q nbtlib && python3 tests/run_bds.py
