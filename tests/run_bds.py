@@ -45,7 +45,7 @@ json.dump([{'pack_id': h['uuid'], 'version': h['version']}], open('bds/worlds/le
 vlog = open('viewer.log', 'w'); procs = []
 log = run(600, ' DONE', ('Server started', lambda: procs.append(subprocess.Popen(['./viewer/viewer'], stdout=vlog, stderr=subprocess.STDOUT))))
 for pr in procs: pr.kill()
-note('net', '\n'.join([l for l in open('bds/server.properties').read().splitlines() if re.match(r'(?i)^[a-z-]*(port|transport|net|lan|protocol|auth)[a-z0-9-]*=', l)] + [l[-150:] for l in log if re.search(r'(?i)ipv4|port|nethernet|raknet|transport', l)][:15]))
+note('net', '\n'.join([l[:160] for l in log[:45] if 'Pack Stack' not in l]) + '\n' + '\n'.join(l for l in open('bds/server.properties').read().splitlines() if 'transport' in l or 'nether' in l.lower() or 'udp' in l))
 note('viewer', open('viewer.log').read()[-2500:] or 'no output')
 res = [l.split('RESULT ', 1)[1] for l in log if 'RESULT ' in l]
 note('results', '\n'.join(res) or 'no results')
